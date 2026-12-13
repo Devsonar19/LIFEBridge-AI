@@ -1,6 +1,6 @@
 # LIFEBridge AI — Turning Real-World Crises into Structured Action
 
-[![Launch Live App](https://img.shields.io/badge/Launch_Live_App-LIFEBridge_AI-2563EB?style=for-the-badge&logo=render&logoColor=white)](https://lifebridge-ai-3d0j.onrender.com/)
+[![Launch Live App](https://img.shields.io/badge/Launch_Live_App-LIFEBridge_AI-C2410C?style=for-the-badge&logo=render&logoColor=white)](https://lifebridge-ai-3d0j.onrender.com/)
 
 **Live Web App:** [Open LIFEBridge AI on Render](https://lifebridge-ai-3d0j.onrender.com/)  
 **Vertical:** Crisis Response, Emergency Triage & Public Safety Assistance  
@@ -22,7 +22,7 @@ During real-world emergencies—floods, road accidents, medical crises, missing 
 - **Fact vs. Inference Separation:** Visually separates **User-Reported Details** from **AI Visual Observations (Unverified)** and labels all triage guidance with **"AI-Assisted Triage — Verify with Authorities"**.
 - **Interactive Clarifiers & Checklists:** Tap `"What's Missing?"` prompt chips to refine triage; check off **Do Immediately** and **Avoid** items.
 - **Smart SitRep Export:** Generates structured English/Hindi Situation Reports ready for **Copy for WhatsApp / SMS** and **A4 PDF Export**.
-- **Dual Theme & Bilingual Toggle:** Clean White (Light) and Deep Dark glassmorphism themes, plus live **EN / हिं** UI + AI output switching.
+- **Dual Theme & Bilingual Toggle:** Warm Alabaster (Light) and Warm Obsidian (Dark) glassmorphism themes passing WCAG AA/AAA contrast ratios, plus live **EN / हिं** UI & AI output switching.
 - **Local Incident History:** Saves recent reports locally via `shared_preferences` with zero accounts or backend setup.
 - **Live Demo Scenarios:** Three compressed (`< 80 KB`) one-tap presets (*Flooded School Street*, *Highway Road Accident*, *Missing Child Alert*) for instant testing.
 
@@ -60,11 +60,12 @@ See full project documentation inside [`docs/`](docs/):
 
 ---
 
-## 4. Safety, Ethics & Accuracy Guardrails
+## 4. Safety, Security & Accuracy Guardrails
 1. **No AI-Generated Phone Numbers:** Strict schema enum restriction + static local JSON lookup with guaranteed `112` fallback.
 2. **Explicit Unverified Labeling:** Every triage dashboard & SitRep clearly separates user facts from AI observations and carries verification disclaimers.
 3. **No Medical Diagnosis:** Guidance focuses exclusively on immediate physical safety and connecting to qualified responders.
-4. **Offline Emergency Fallback:** On network or missing-key failures, the dashboard renders a Safe Emergency Fallback screen with one-tap `112` / `108` calling and retry options.
+4. **Input, URI & Proxy Hardening:** Rejects control characters (`InputSanitizer`), enforces `<= 1024px` images and `<= 4 MB` audio, validates `tel:` numbers and HTTPS proxy origins (`EmergencyLauncher`, `GeminiTriageService`), and serves Web builds with hardened Nginx headers ([`nginx.conf`](nginx.conf)).
+5. **Offline Emergency Fallback:** On network or missing-key failures, the dashboard renders a Safe Emergency Fallback screen with one-tap `112` / `108` calling and retry options.
 
 ---
 
@@ -87,10 +88,12 @@ flutter run -d chrome \
   --dart-define=GEMINI_MODEL=gemini-2.5-flash
 ```
 
-### Static Analysis, Tests & Production Web Build
+### Static Analysis, CI & Automated Verification
+The [`.github/workflows/ci.yml`](.github/workflows/ci.yml) workflow enforces formatting, strict static analysis (`flutter analyze --fatal-infos`), and 50 unit, widget, security, PDF export, WCAG contrast, and accessibility guideline tests (`86.6%` line coverage):
 ```bash
-flutter analyze
-flutter test
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze --fatal-infos
+flutter test --coverage
 flutter build web --release --dart-define=GEMINI_API_KEY=YOUR_KEY_HERE
 ```
 

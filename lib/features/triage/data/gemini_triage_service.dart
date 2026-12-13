@@ -46,24 +46,29 @@ class GeminiTriageService {
   final String _proxyUrl;
 
   static const Duration _timeout = Duration(seconds: 35);
+  static final RegExp _safeModelPattern = RegExp(r'^[a-zA-Z0-9._-]+$');
 
   /// Sends a single multimodal crisis payload to Gemini and returns a parsed [TriageResult].
   ///
-  /// Throws [GeminiTriageException] on missing credentials, HTTP errors, timeouts,
-  /// or malformed responses so callers can trigger the offline fallback cleanly.
+  /// Throws [GeminiTriageException] on missing/invalid credentials, insecure proxy URL,
+  /// HTTP errors, timeouts, or malformed responses.
   Future<TriageResult> analyzeCrisis(CrisisInput input) async {
-    final bool hasProxy = _proxyUrl.trim().isNotEmpty;
+    final String trimmedProxy = _proxyUrl.trim();
+    final bool hasProxy = trimmedProxy.isNotEmpty;
     if (!hasProxy && _apiKey.trim().isEmpty) {
       throw const GeminiTriageException(
         'Missing GEMINI_API_KEY. Pass --dart-define=GEMINI_API_KEY=...',
         isMissingKey: true,
       );
     }
+    if (!hasProxy && !_safeModelPattern.hasMatch(_modelName.trim())) {
+      throw const GeminiTriageException('Invalid Gemini model identifier.');
+    }
 
     final Uri endpoint = hasProxy
-        ? Uri.parse(_proxyUrl.trim())
+        ? _validateProxyUri(trimmedProxy)
         : Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/$_modelName:generateContent',
+            'https://generativelanguage.googleapis.com/v1beta/models/${_modelName.trim()}:generateContent',
           );
 
     final Map<String, dynamic> payload = _buildRequestBody(input);
@@ -213,5 +218,21 @@ class GeminiTriageService {
       // Fallback to raw body snippet below.
     }
     return body.length > 160 ? body.substring(0, 160) : body;
+  }
+
+  Uri _validateProxyUri(String rawUrl) {
+    final Uri? uri = Uri.tryParse(rawUrl);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
+      throw const GeminiTriageException('Invalid Gemini proxy URL.');
+    }
+    final bool isLocalHttp =
+        uri.scheme == 'http' &&
+        (uri.host == 'localhost' || uri.host == '127.0.0.1');
+    if (uri.scheme != 'https' && !isLocalHttp) {
+      throw const GeminiTriageException(
+        'Gemini proxy URL must use HTTPS outside localhost development.',
+      );
+    }
+    return uri;
   }
 }

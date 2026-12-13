@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:intl/intl.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
@@ -9,23 +11,24 @@ import 'package:printing/printing.dart';
 class PdfExportService {
   const PdfExportService._();
 
+  /// Renders and opens the print/download dialog for a SitRep PDF matching [result].
   static Future<void> exportSitRep(TriageResult result) async {
-    pw.ThemeData? theme;
-    try {
-      final pw.Font regular = await PdfGoogleFonts.interRegular();
-      final pw.Font bold = await PdfGoogleFonts.interBold();
-      final pw.Font devanagari =
-          await PdfGoogleFonts.notoSansDevanagariRegular();
-      final pw.Font devanagariBold =
-          await PdfGoogleFonts.notoSansDevanagariBold();
-      theme = pw.ThemeData.withFont(
-        base: regular,
-        bold: bold,
-        fontFallback: <pw.Font>[devanagari, devanagariBold],
-      );
-    } catch (_) {
-      theme = null;
-    }
+    final Uint8List pdfBytes = await buildPdfBytes(result);
+    await Printing.layoutPdf(
+      name: 'LIFEBridge_SitRep_${result.id}.pdf',
+      onLayout: (PdfPageFormat format) async => pdfBytes,
+    );
+  }
+
+  /// Builds raw A4 PDF bytes for [result], optionally injecting [themeOverride]
+  /// or disabling network font loading during offline unit tests.
+  static Future<Uint8List> buildPdfBytes(
+    TriageResult result, {
+    pw.ThemeData? themeOverride,
+    bool loadGoogleFonts = true,
+  }) async {
+    final pw.ThemeData? theme =
+        themeOverride ?? (loadGoogleFonts ? await _resolveFontTheme() : null);
 
     final pw.Document doc = pw.Document(theme: theme);
     final String timestamp = DateFormat(
@@ -147,10 +150,25 @@ class PdfExportService {
       ),
     );
 
-    await Printing.layoutPdf(
-      name: 'LIFEBridge_SitRep_${result.id}.pdf',
-      onLayout: (PdfPageFormat format) async => doc.save(),
-    );
+    return doc.save();
+  }
+
+  static Future<pw.ThemeData?> _resolveFontTheme() async {
+    try {
+      final pw.Font regular = await PdfGoogleFonts.interRegular();
+      final pw.Font bold = await PdfGoogleFonts.interBold();
+      final pw.Font devanagari =
+          await PdfGoogleFonts.notoSansDevanagariRegular();
+      final pw.Font devanagariBold =
+          await PdfGoogleFonts.notoSansDevanagariBold();
+      return pw.ThemeData.withFont(
+        base: regular,
+        bold: bold,
+        fontFallback: <pw.Font>[devanagari, devanagariBold],
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   static pw.Widget _sectionHeader(String title) {

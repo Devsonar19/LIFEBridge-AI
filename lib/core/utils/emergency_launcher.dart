@@ -15,13 +15,17 @@ class EmergencyLauncher {
     BuildContext context, {
     required String phoneNumber,
     required AppStrings strings,
+    Future<bool> Function(Uri uri)? launcher,
   }) async {
     final String cleaned = phoneNumber.replaceAll(RegExp(r'[\s-]'), '');
     if (!_validPhonePattern.hasMatch(cleaned)) return;
 
+    final Uri telUri = Uri(scheme: 'tel', path: cleaned);
     bool launched = false;
     try {
-      launched = await launchUrl(Uri(scheme: 'tel', path: cleaned));
+      launched = launcher != null
+          ? await launcher(telUri)
+          : await launchUrl(telUri);
     } catch (_) {
       launched = false;
     }
@@ -39,6 +43,7 @@ class EmergencyLauncher {
   static Future<void> openMapsSearch(
     BuildContext context, {
     required String query,
+    Future<bool> Function(Uri uri)? launcher,
   }) async {
     final String trimmed = query.trim();
     if (trimmed.isEmpty) return;
@@ -49,10 +54,9 @@ class EmergencyLauncher {
         '/maps/search/',
         <String, String>{'api': '1', 'query': trimmed},
       );
-      final bool launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
+      final bool launched = launcher != null
+          ? await launcher(uri)
+          : await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!launched && context.mounted) {
         await Clipboard.setData(ClipboardData(text: uri.toString()));
         if (!context.mounted) return;

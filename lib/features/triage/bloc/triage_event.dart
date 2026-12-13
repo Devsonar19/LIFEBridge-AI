@@ -82,3 +82,18 @@ final class TriageReset extends TriageEvent {
   /// Creates a reset event.
   const TriageReset();
 }
+
+/// Dispatched when the user sends a step-by-step follow-up question in chat.
+final class TriageChatMessageSent extends TriageEvent {
+  /// Creates a chat turn event with [message] and optional active [localeCode].
+  const TriageChatMessageSent(this.message, {this.localeCode});
+
+  /// User's follow-up question grounded in the current incident.
+  final String message;
+
+  /// Optional active UI locale (`en` or `hi`) for response language alignment.
+  final String? localeCode;
+
+  @override
+  List<Object?> get props => <Object?>[message, localeCode];
+}

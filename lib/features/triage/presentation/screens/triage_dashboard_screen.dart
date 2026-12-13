@@ -13,10 +13,12 @@ import 'package:lifebridge_ai/features/report/presentation/sitrep_sheet.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_bloc.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_event.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_state.dart';
+import 'package:lifebridge_ai/features/triage/domain/models/follow_up_message.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/action_plan_card.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/clarifier_chips_bar.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/dashboard_side_panel.dart';
+import 'package:lifebridge_ai/features/triage/presentation/widgets/follow_up_chat_card.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/incident_summary_card.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/loading_dashboard_card.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/mobile_dashboard_tab_strip.dart';
@@ -63,6 +65,8 @@ class TriageDashboardScreen extends StatelessWidget {
             result: state.result,
             imageBytes: state.input.imageBytes,
             isRefreshing: state.isRefreshing,
+            chatMessages: state.chatMessages,
+            isChatSending: state.isChatSending,
             strings: strings,
             localeCode: localeCode,
           );
@@ -78,6 +82,8 @@ class _LoadedDashboard extends StatefulWidget {
     required this.result,
     required this.imageBytes,
     required this.isRefreshing,
+    required this.chatMessages,
+    required this.isChatSending,
     required this.strings,
     required this.localeCode,
   });
@@ -85,6 +91,8 @@ class _LoadedDashboard extends StatefulWidget {
   final TriageResult result;
   final Uint8List? imageBytes;
   final bool isRefreshing;
+  final List<FollowUpMessage> chatMessages;
+  final bool isChatSending;
   final AppStrings strings;
   final String localeCode;
 
@@ -177,6 +185,18 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
             ),
           ),
         );
+      case DashboardTab.chat:
+        return wrapMotion(
+          FollowUpChatCard(
+            result: result,
+            messages: widget.chatMessages,
+            isSending: widget.isChatSending,
+            strings: strings,
+            onSendMessage: (String message) => context.read<TriageBloc>().add(
+              TriageChatMessageSent(message, localeCode: widget.localeCode),
+            ),
+          ),
+        );
       case DashboardTab.sitRep:
         return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 16),
@@ -228,6 +248,7 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                                 strings: strings,
                                 localeCode: widget.localeCode,
                                 activeTab: _activeTab,
+                                chatCount: widget.chatMessages.length,
                                 onSelectTab: (DashboardTab tab) =>
                                     setState(() => _activeTab = tab),
                               ),
@@ -251,6 +272,7 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                           result: result,
                           strings: strings,
                           activeTab: _activeTab,
+                          chatCount: widget.chatMessages.length,
                           onSelectTab: (DashboardTab tab) =>
                               setState(() => _activeTab = tab),
                         ),

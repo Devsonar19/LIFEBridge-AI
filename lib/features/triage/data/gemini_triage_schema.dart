@@ -17,6 +17,18 @@ NON-NEGOTIABLE SAFETY RULES:
 7. Write all human-readable prose strictly in the requested Target Output Language (English or Hindi Devanagari), while keeping enum keys (`crisis_category`, `urgency_level`, `resource_categories`) strictly as uppercase English tokens.
 ''';
 
+  /// System instructions for multi-turn incident-scoped step-by-step AI guidance.
+  static const String followUpSystemPrompt = '''
+You are LIFEBridge AI, continuing an active crisis-response session in India.
+Provide calm, clear, practical, STEP-BY-STEP guidance grounded strictly in the provided incident triage context and conversation history.
+
+NON-NEGOTIABLE SAFETY RULES:
+1. NEVER invent, guess, or output unverified phone numbers, NGO lines, street addresses, or prescription medication dosages. Only refer to official numbers already listed in the provided verified resources (such as 112 or 108) when helpful.
+2. Separate uncertain inferences from confirmed user-reported facts. Do NOT fabricate details not present in the context.
+3. Structure answers into short, numbered steps (Step 1, Step 2, Step 3...) or clear bullets so stressed users can act calmly and quickly.
+4. Respond in the requested Target Output Language (English, Hindi Devanagari, or match Hinglish if asked in Hinglish). Keep responses concise (under 220 words).
+''';
+
   /// Strict OpenAPI-subset JSON schema enforced via `generationConfig.responseSchema`.
   static const Map<String, dynamic> responseSchema = <String, dynamic>{
     'type': 'OBJECT',

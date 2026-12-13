@@ -24,6 +24,9 @@ enum DashboardTab {
   /// Audited Indian emergency helplines and Google Maps lookup queries.
   helplines,
 
+  /// Context-aware step-by-step AI follow-up chat assistant.
+  chat,
+
   /// Embedded shareable Situation Report preview and export tools.
   sitRep,
 }
@@ -40,6 +43,7 @@ class DashboardSidePanel extends StatelessWidget {
     required this.localeCode,
     required this.activeTab,
     required this.onSelectTab,
+    this.chatCount = 0,
   });
 
   /// Current triaged incident displayed across dashboard tabs.
@@ -56,6 +60,9 @@ class DashboardSidePanel extends StatelessWidget {
 
   /// Callback invoked when the user switches dashboard sections.
   final void Function(DashboardTab tab) onSelectTab;
+
+  /// Number of conversation turns in the active AI step-by-step chat.
+  final int chatCount;
 
   @override
   Widget build(BuildContext context) {
@@ -132,6 +139,17 @@ class DashboardSidePanel extends StatelessWidget {
                           '${strings.navHelplines}, ${result.verifiedResources.length} ${strings.verifiedBadge}',
                       selected: activeTab == DashboardTab.helplines,
                       onTap: () => onSelectTab(DashboardTab.helplines),
+                    ),
+                    const SizedBox(height: 8),
+                    _SideNavTile(
+                      icon: LucideIcons.messagesSquare,
+                      label: strings.navChat,
+                      badge: chatCount > 0 ? '$chatCount' : null,
+                      semanticLabel: chatCount > 0
+                          ? '${strings.navChat}, $chatCount'
+                          : strings.navChat,
+                      selected: activeTab == DashboardTab.chat,
+                      onTap: () => onSelectTab(DashboardTab.chat),
                     ),
                     const SizedBox(height: 8),
                     _SideNavTile(
@@ -278,22 +296,21 @@ class _QuickSosCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                label:
-                    '${strings.callNow} ${resource.phoneNumber} (${resource.serviceName(localeCode)})',
-                child: ElevatedButton(
-                  onPressed: () => EmergencyLauncher.callOrCopy(
-                    context,
-                    phoneNumber: resource.phoneNumber,
-                    strings: strings,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.verifiedDeep,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(68, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
+              ElevatedButton(
+                onPressed: () => EmergencyLauncher.callOrCopy(
+                  context,
+                  phoneNumber: resource.phoneNumber,
+                  strings: strings,
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colors.verifiedDeep,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(68, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                child: Semantics(
+                  label:
+                      '${strings.callNow} ${resource.phoneNumber} (${resource.serviceName(localeCode)})',
                   child: ExcludeSemantics(child: Text(strings.callNow)),
                 ),
               ),

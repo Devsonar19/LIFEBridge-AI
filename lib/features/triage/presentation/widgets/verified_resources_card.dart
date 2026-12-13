@@ -134,24 +134,23 @@ class VerifiedResourcesCard extends StatelessWidget {
                           colors,
                         ),
                       ),
-                      child: Semantics(
-                        button: true,
-                        label:
-                            '${strings.callNow} ${res.phoneNumber} (${res.serviceName(localeCode)})',
-                        child: ElevatedButton.icon(
-                          onPressed: () => EmergencyLauncher.callOrCopy(
-                            context,
-                            phoneNumber: res.phoneNumber,
-                            strings: strings,
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colors.verifiedDeep,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(86, 48),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                          ),
-                          icon: const Icon(LucideIcons.phone, size: 16),
-                          label: ExcludeSemantics(child: Text(strings.callNow)),
+                      child: ElevatedButton.icon(
+                        onPressed: () => EmergencyLauncher.callOrCopy(
+                          context,
+                          phoneNumber: res.phoneNumber,
+                          strings: strings,
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colors.verifiedDeep,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(86, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                        ),
+                        icon: const Icon(LucideIcons.phone, size: 16),
+                        label: Semantics(
+                          label:
+                              '${strings.callNow} ${res.phoneNumber} (${res.serviceName(localeCode)})',
+                          child: ExcludeSemantics(child: Text(strings.callNow)),
                         ),
                       ),
                     ),
@@ -177,20 +176,19 @@ class VerifiedResourcesCard extends StatelessWidget {
               runSpacing: 8,
               children: mapsQueries
                   .map(
-                    (String query) => Semantics(
-                      button: true,
-                      label: strings.findOnMapsLabel(query),
-                      child: OutlinedButton.icon(
-                        onPressed: () => EmergencyLauncher.openMapsSearch(
-                          context,
-                          query: query,
-                        ),
-                        icon: Icon(
-                          LucideIcons.mapPinned,
-                          size: 16,
-                          color: colors.primaryAccent,
-                        ),
-                        label: ExcludeSemantics(child: Text(query)),
+                    (String query) => OutlinedButton.icon(
+                      onPressed: () => EmergencyLauncher.openMapsSearch(
+                        context,
+                        query: query,
+                      ),
+                      icon: Icon(
+                        LucideIcons.mapPinned,
+                        size: 16,
+                        color: colors.primaryAccent,
+                      ),
+                      label: Semantics(
+                        label: strings.findOnMapsLabel(query),
+                        child: ExcludeSemantics(child: Text(query)),
                       ),
                     ),
                   )

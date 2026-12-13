@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_event.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_state.dart';
 import 'package:lifebridge_ai/features/triage/data/gemini_triage_service.dart';
 import 'package:lifebridge_ai/features/triage/data/verified_resource_repository.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
+import 'package:lifebridge_ai/features/triage/domain/models/follow_up_message.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
 
@@ -23,6 +25,7 @@ class TriageBloc extends Bloc<TriageEvent, TriageState> {
     on<TriageLoadedFromHistory>(_onLoadedFromHistory);
     on<TriageRetried>(_onRetried);
     on<TriageReset>(_onReset);
+    on<TriageChatMessageSent>(_onChatMessageSent);
   }
 
   final GeminiTriageService triageService;
@@ -144,5 +147,84 @@ class TriageBloc extends Bloc<TriageEvent, TriageState> {
   void _onReset(TriageReset event, Emitter<TriageState> emit) {
     _lastInput = null;
     emit(const TriageInitial());
+  }
+
+  Future<void> _onChatMessageSent(
+    TriageChatMessageSent event,
+    Emitter<TriageState> emit,
+  ) async {
+    final TriageState current = state;
+    if (current is! TriageLoaded || current.isChatSending) return;
+
+    final String trimmed = event.message.trim();
+    if (trimmed.isEmpty) return;
+
+    final DateTime now = DateTime.now();
+    final FollowUpMessage userMsg = FollowUpMessage(
+      id: 'u-${now.microsecondsSinceEpoch}',
+      isUser: true,
+      text: trimmed,
+      timestamp: now,
+    );
+    final List<FollowUpMessage> priorHistory = current.chatMessages;
+    final List<FollowUpMessage> withUser = <FollowUpMessage>[
+      ...priorHistory,
+      userMsg,
+    ];
+
+    emit(current.copyWith(chatMessages: withUser, isChatSending: true));
+
+    final String effectiveLocale =
+        event.localeCode ?? current.result.languageCode;
+    final TriageResult contextResult =
+        effectiveLocale == current.result.languageCode
+        ? current.result
+        : current.result.copyWith(languageCode: effectiveLocale);
+
+    try {
+      final String reply = await triageService.askFollowUp(
+        result: contextResult,
+        input: current.input,
+        history: priorHistory,
+        question: trimmed,
+      );
+      if (state is! TriageLoaded) return;
+      final TriageLoaded latest = state as TriageLoaded;
+      final DateTime replyTime = DateTime.now();
+      emit(
+        latest.copyWith(
+          isChatSending: false,
+          chatMessages: <FollowUpMessage>[
+            ...latest.chatMessages,
+            FollowUpMessage(
+              id: 'a-${replyTime.microsecondsSinceEpoch}',
+              isUser: false,
+              text: reply,
+              timestamp: replyTime,
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      if (state is! TriageLoaded) return;
+      final TriageLoaded latest = state as TriageLoaded;
+      final AppStrings strings = AppStrings.ofLocale(effectiveLocale);
+      final DateTime errTime = DateTime.now();
+      emit(
+        latest.copyWith(
+          isChatSending: false,
+          chatMessages: <FollowUpMessage>[
+            ...latest.chatMessages,
+            FollowUpMessage(
+              id: 'e-${errTime.microsecondsSinceEpoch}',
+              isUser: false,
+              text: strings.chatErrorFallback,
+              timestamp: errTime,
+              isError: true,
+            ),
+          ],
+        ),
+      );
+    }
   }
 }

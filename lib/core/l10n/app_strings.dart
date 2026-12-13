@@ -173,6 +173,41 @@ class AppStrings {
   String get gpsFetching =>
       isHindi ? 'लोकेशन प्राप्त हो रही है...' : 'Locating...';
 
+  // Step-by-step AI follow-up chat strings
+  String get navChat => isHindi ? 'AI चैट सहायता' : 'AI Step Guide';
+  String get chatTitle =>
+      isHindi ? 'संदर्भित AI सहायता चैट' : 'Step-by-Step AI Guide';
+  String get chatContextPrefix =>
+      isHindi ? 'सक्रिय संकट संदर्भ:' : 'Active crisis context:';
+  String get chatDisclaimer => isHindi
+      ? 'AI मार्गदर्शन केवल सहायता हेतु है — जीवन के खतरे में 112 डायल करें।'
+      : 'AI guidance is unverified — call 112 in life-threatening emergencies.';
+  String get chatEmptyHint => isHindi
+      ? 'अपनी स्थिति के अनुसार चरण-दर-चरण सहायता के लिए नीचे पूछें या त्वरित प्रश्न चुनें।'
+      : 'Ask a follow-up question below or tap a quick prompt for step-by-step help grounded in this incident.';
+  String get chatInputHint => isHindi
+      ? 'अगला कदम या स्पष्टीकरण पूछें...'
+      : 'Ask for next steps or clarification...';
+  String get chatSendLabel =>
+      isHindi ? 'AI को संदेश भेजें' : 'Send follow-up question to AI';
+  String get chatThinking => isHindi
+      ? 'चरण-दर-चरण उत्तर तैयार हो रहा है...'
+      : 'Preparing step-by-step guidance...';
+  String get chatErrorFallback => isHindi
+      ? 'अभी AI उत्तर नहीं मिल सका। कृपया ऊपर दी गई सत्यापित हेल्पलाइन (112 / 108) देखें या पुनः प्रयास करें।'
+      : 'Could not reach AI right now. Refer to the verified helplines (112 / 108) or try sending again.';
+  List<String> get chatQuickPrompts => isHindi
+      ? const <String>[
+          'पहले कदम को विस्तार से चरण-दर-चरण समझाएं।',
+          'मदद आने तक क्या सावधानियां बरतें?',
+          'आपातकालीन कॉल पर संक्षेप में क्या बताएं?',
+        ]
+      : const <String>[
+          'Walk me through Step 1 step-by-step.',
+          'What should we do while waiting for help?',
+          'What key facts should I tell the 112 dispatcher?',
+        ];
+
   String urgencyLabel(String key) {
     switch (key.toUpperCase()) {
       case 'CRITICAL':

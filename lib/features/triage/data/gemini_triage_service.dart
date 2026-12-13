@@ -7,7 +7,9 @@ import 'package:lifebridge_ai/core/utils/input_sanitizer.dart';
 import 'package:lifebridge_ai/features/triage/data/gemini_triage_schema.dart';
 import 'package:lifebridge_ai/features/triage/data/triage_parser.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
+import 'package:lifebridge_ai/features/triage/domain/models/follow_up_message.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
+import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
 
 /// Exception thrown when Gemini triage configuration, network, or parsing fails.
 class GeminiTriageException implements Exception {
@@ -53,6 +55,45 @@ class GeminiTriageService {
   /// Throws [GeminiTriageException] on missing/invalid credentials, insecure proxy URL,
   /// HTTP errors, timeouts, or malformed responses.
   Future<TriageResult> analyzeCrisis(CrisisInput input) async {
+    final String rawText = await _postAndExtractText(_buildRequestBody(input));
+    return _parser.parse(
+      rawResponse: rawText,
+      languageCode: input.languageCode,
+      hadImage: input.hasImage,
+      gpsCoordinates: input.formattedGps,
+    );
+  }
+
+  /// Continues a multi-turn follow-up conversation strictly grounded in the
+  /// active [result], [input], and prior [history] turns.
+  Future<String> askFollowUp({
+    required TriageResult result,
+    required CrisisInput input,
+    required List<FollowUpMessage> history,
+    required String question,
+  }) async {
+    final String cleanQuestion = InputSanitizer.sanitizeText(
+      question,
+      maxLength: 600,
+    );
+    if (cleanQuestion.isEmpty) {
+      throw const GeminiTriageException('Follow-up question cannot be empty.');
+    }
+
+    final Map<String, dynamic> payload = _buildFollowUpBody(
+      result: result,
+      input: input,
+      history: history,
+      question: cleanQuestion,
+    );
+    final String reply = (await _postAndExtractText(payload)).trim();
+    if (reply.isEmpty) {
+      throw const GeminiTriageException('Gemini returned an empty reply.');
+    }
+    return reply;
+  }
+
+  Future<String> _postAndExtractText(Map<String, dynamic> payload) async {
     final String trimmedProxy = _proxyUrl.trim();
     final bool hasProxy = trimmedProxy.isNotEmpty;
     if (!hasProxy && _apiKey.trim().isEmpty) {
@@ -71,7 +112,6 @@ class GeminiTriageService {
             'https://generativelanguage.googleapis.com/v1beta/models/${_modelName.trim()}:generateContent',
           );
 
-    final Map<String, dynamic> payload = _buildRequestBody(input);
     final Map<String, String> headers = <String, String>{
       'Content-Type': 'application/json',
       if (!hasProxy) 'x-goog-api-key': _apiKey,
@@ -98,14 +138,96 @@ class GeminiTriageService {
 
     final Map<String, dynamic> envelope =
         jsonDecode(response.body) as Map<String, dynamic>;
-    final String rawText = _extractCandidateText(envelope);
+    return _extractCandidateText(envelope);
+  }
 
-    return _parser.parse(
-      rawResponse: rawText,
-      languageCode: input.languageCode,
-      hadImage: input.hasImage,
-      gpsCoordinates: input.formattedGps,
-    );
+  Map<String, dynamic> _buildFollowUpBody({
+    required TriageResult result,
+    required CrisisInput input,
+    required List<FollowUpMessage> history,
+    required String question,
+  }) {
+    final String targetLanguage = result.languageCode == 'hi'
+        ? 'Hindi (Devanagari script)'
+        : 'English';
+    final String helplinesSummary = result.verifiedResources
+        .map((VerifiedResource r) => '${r.serviceNameEn} (${r.phoneNumber})')
+        .join(', ');
+
+    final StringBuffer contextSnapshot = StringBuffer()
+      ..writeln('Target Output Language: $targetLanguage')
+      ..writeln('Incident Headline: ${result.title}')
+      ..writeln(
+        'Category: ${result.crisisCategory.key} | Urgency: ${result.urgencyLevel.key}',
+      )
+      ..writeln('Location: ${result.extractedEntities.locationText}')
+      ..writeln('People Affected: ${result.extractedEntities.peopleAffected}')
+      ..writeln('User-Reported Summary: ${result.userReportedSummary}')
+      ..writeln(
+        'Unverified Visual Observations: ${result.visualObservations.isEmpty ? "None" : result.visualObservations.join("; ")}',
+      )
+      ..writeln('Do Now Steps: ${result.doNowSteps.join(" | ")}')
+      ..writeln('Avoid Steps: ${result.avoidSteps.join(" | ")}')
+      ..writeln(
+        'Verified Helplines Available: ${helplinesSummary.isEmpty ? "112" : helplinesSummary}',
+      );
+    if (input.hasGps) {
+      contextSnapshot.writeln('GPS: ${input.formattedGps}');
+    }
+
+    final List<Map<String, dynamic>> contents = <Map<String, dynamic>>[
+      <String, dynamic>{
+        'role': 'user',
+        'parts': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'text': 'INCIDENT CONTEXT SNAPSHOT:\n$contextSnapshot',
+          },
+        ],
+      },
+      <String, dynamic>{
+        'role': 'model',
+        'parts': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'text':
+                'Understood. I have the incident context and will provide calm, step-by-step safety guidance without fabricating contacts or diagnoses.',
+          },
+        ],
+      },
+    ];
+
+    final List<FollowUpMessage> validHistory = history
+        .where((FollowUpMessage m) => !m.isError)
+        .toList(growable: false);
+    final int start = validHistory.length > 10 ? validHistory.length - 10 : 0;
+    for (int i = start; i < validHistory.length; i++) {
+      final FollowUpMessage turn = validHistory[i];
+      contents.add(<String, dynamic>{
+        'role': turn.isUser ? 'user' : 'model',
+        'parts': <Map<String, dynamic>>[
+          <String, dynamic>{'text': turn.text},
+        ],
+      });
+    }
+
+    contents.add(<String, dynamic>{
+      'role': 'user',
+      'parts': <Map<String, dynamic>>[
+        <String, dynamic>{'text': question},
+      ],
+    });
+
+    return <String, dynamic>{
+      'systemInstruction': <String, dynamic>{
+        'parts': <Map<String, dynamic>>[
+          <String, dynamic>{'text': GeminiTriageSchema.followUpSystemPrompt},
+        ],
+      },
+      'contents': contents,
+      'generationConfig': <String, dynamic>{
+        'temperature': 0.3,
+        'maxOutputTokens': 700,
+      },
+    };
   }
 
   Map<String, dynamic> _buildRequestBody(CrisisInput input) {

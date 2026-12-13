@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
+import 'package:lifebridge_ai/features/triage/domain/models/follow_up_message.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
 
@@ -40,6 +41,8 @@ final class TriageLoaded extends TriageState {
     required this.result,
     required this.input,
     this.isRefreshing = false,
+    this.chatMessages = const <FollowUpMessage>[],
+    this.isChatSending = false,
   });
 
   /// Structured AI triage result enriched with verified emergency contacts.
@@ -51,21 +54,37 @@ final class TriageLoaded extends TriageState {
   /// True while a follow-up clarification re-analysis is running inline.
   final bool isRefreshing;
 
-  /// Returns an updated copy with modified [result], [input], or [isRefreshing].
+  /// Incident-scoped step-by-step AI follow-up conversation turns.
+  final List<FollowUpMessage> chatMessages;
+
+  /// True while awaiting a reply in the step-by-step follow-up chat.
+  final bool isChatSending;
+
+  /// Returns an updated copy with modified fields.
   TriageLoaded copyWith({
     TriageResult? result,
     CrisisInput? input,
     bool? isRefreshing,
+    List<FollowUpMessage>? chatMessages,
+    bool? isChatSending,
   }) {
     return TriageLoaded(
       result: result ?? this.result,
       input: input ?? this.input,
       isRefreshing: isRefreshing ?? this.isRefreshing,
+      chatMessages: chatMessages ?? this.chatMessages,
+      isChatSending: isChatSending ?? this.isChatSending,
     );
   }
 
   @override
-  List<Object?> get props => <Object?>[result, input, isRefreshing];
+  List<Object?> get props => <Object?>[
+    result,
+    input,
+    isRefreshing,
+    chatMessages,
+    isChatSending,
+  ];
 }
 
 /// Safe failure state surfaced with static offline verified emergency contacts.

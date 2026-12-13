@@ -13,6 +13,7 @@ class MobileDashboardTabStrip extends StatelessWidget {
     required this.strings,
     required this.activeTab,
     required this.onSelectTab,
+    this.chatCount = 0,
   });
 
   /// Active triage result providing step and helpline counts.
@@ -26,6 +27,9 @@ class MobileDashboardTabStrip extends StatelessWidget {
 
   /// Callback triggered when a tab chip is tapped.
   final void Function(DashboardTab tab) onSelectTab;
+
+  /// Count of user/AI messages in the active step-by-step chat session.
+  final int chatCount;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +55,14 @@ class MobileDashboardTabStrip extends StatelessWidget {
                 '${strings.navHelplines} (${result.verifiedResources.length})',
             selected: activeTab == DashboardTab.helplines,
             onTap: () => onSelectTab(DashboardTab.helplines),
+          ),
+          const SizedBox(width: 8),
+          _MobileTabChip(
+            label: chatCount > 0
+                ? '${strings.navChat} ($chatCount)'
+                : strings.navChat,
+            selected: activeTab == DashboardTab.chat,
+            onTap: () => onSelectTab(DashboardTab.chat),
           ),
           const SizedBox(width: 8),
           _MobileTabChip(

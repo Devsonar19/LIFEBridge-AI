@@ -24,8 +24,13 @@ class VerifiedResourcesCard extends StatelessWidget {
   final String localeCode;
 
   Future<void> _callOrCopy(BuildContext context, String number) async {
-    final Uri uri = Uri(scheme: 'tel', path: number);
-    final bool launched = await launchUrl(uri);
+    bool launched = false;
+    try {
+      final Uri uri = Uri(scheme: 'tel', path: number);
+      launched = await launchUrl(uri);
+    } catch (_) {
+      launched = false;
+    }
     if (!launched && context.mounted) {
       await Clipboard.setData(ClipboardData(text: number));
       if (!context.mounted) return;
@@ -35,13 +40,28 @@ class VerifiedResourcesCard extends StatelessWidget {
     }
   }
 
-  Future<void> _openMapsSearch(String query) async {
-    final Uri uri = Uri.https(
-      'www.google.com',
-      '/maps/search/',
-      <String, String>{'api': '1', 'query': query},
-    );
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Future<void> _openMapsSearch(BuildContext context, String query) async {
+    try {
+      final Uri uri = Uri.https(
+        'www.google.com',
+        '/maps/search/',
+        <String, String>{'api': '1', 'query': query},
+      );
+      final bool launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(uri.toString())),
+        );
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(query)),
+      );
+    }
   }
 
   @override
@@ -137,7 +157,7 @@ class VerifiedResourcesCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            res.categoryLabel(localeCode),
+                            res.description(localeCode),
                             style: textTheme.bodySmall?.copyWith(
                               color: colors.textMuted,
                             ),
@@ -192,7 +212,7 @@ class VerifiedResourcesCard extends StatelessWidget {
                       button: true,
                       label: 'Find $query on Google Maps',
                       child: OutlinedButton.icon(
-                        onPressed: () => _openMapsSearch(query),
+                        onPressed: () => _openMapsSearch(context, query),
                         icon: Icon(
                           LucideIcons.mapPinned,
                           size: 16,

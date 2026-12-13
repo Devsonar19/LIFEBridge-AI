@@ -37,7 +37,10 @@ class SitRepSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final String formatted = SitRepFormatter.formatText(result);
+    final String formatted = SitRepFormatter.formatText(
+      result,
+      localeOverride: strings.isHindi ? 'hi' : 'en',
+    );
 
     return SafeArea(
       child: Padding(

@@ -103,6 +103,14 @@ class AppStrings {
   String get backToIntakeTooltip =>
       isHindi ? 'संकट इनपुट पर वापस जाएं' : 'Back to Crisis Intake';
 
+  String get navOverview =>
+      isHindi ? 'सारांश और दृश्य' : 'Overview & Visuals';
+  String get navActionPlan => isHindi ? 'कार्य योजना' : 'Action Plan';
+  String get navHelplines =>
+      isHindi ? 'सत्यापित हेल्पलाइन' : 'Verified Helplines';
+  String get navSitRep => isHindi ? 'स्थिति रिपोर्ट' : 'Situation Report';
+  String get quickSosLabel => isHindi ? 'त्वरित आपातकालीन कॉल' : 'Quick Emergency Dial';
+
   String get sitRepTitle =>
       isHindi ? 'स्थिति रिपोर्ट (SitRep)' : 'Situation Report (SitRep)';
   String get copyWhatsApp =>

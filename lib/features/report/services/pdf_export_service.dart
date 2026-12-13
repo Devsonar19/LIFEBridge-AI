@@ -5,14 +5,36 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-/// Generates and exports printable A4 Situation Report PDFs.
+/// Generates and exports printable A4 Situation Report PDFs with Unicode / Devanagari support.
 class PdfExportService {
   const PdfExportService._();
 
   static Future<void> exportSitRep(TriageResult result) async {
-    final pw.Document doc = pw.Document();
+    pw.ThemeData? theme;
+    try {
+      final pw.Font regular = await PdfGoogleFonts.interRegular();
+      final pw.Font bold = await PdfGoogleFonts.interBold();
+      final pw.Font devanagari = await PdfGoogleFonts.notoSansDevanagariRegular();
+      final pw.Font devanagariBold =
+          await PdfGoogleFonts.notoSansDevanagariBold();
+      theme = pw.ThemeData.withFont(
+        base: regular,
+        bold: bold,
+        fontFallback: <pw.Font>[devanagari, devanagariBold],
+      );
+    } catch (_) {
+      theme = null;
+    }
+
+    final pw.Document doc = pw.Document(theme: theme);
     final String timestamp =
         DateFormat('dd MMM yyyy, HH:mm').format(result.createdAt);
+    final bool hasUnicodeFont = theme != null;
+
+    String safe(String text) {
+      if (hasUnicodeFont) return text;
+      return text.replaceAll(RegExp(r'[^\x20-\x7E\n\r\t]'), '?');
+    }
 
     doc.addPage(
       pw.MultiPage(
@@ -46,35 +68,45 @@ class PdfExportService {
           ),
           pw.SizedBox(height: 14),
           pw.Text(
-            result.title,
+            safe(result.title),
             style: const pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           pw.Text(
-            'Category: ${result.crisisCategory.key}  |  Location: ${result.extractedEntities.locationText}'
-            '${result.gpsCoordinates != null ? '  |  GPS: ${result.gpsCoordinates}' : ''}',
+            safe(
+              'Category: ${result.crisisCategory.key}  |  Location: ${result.extractedEntities.locationText}'
+              '${result.gpsCoordinates != null ? '  |  GPS: ${result.gpsCoordinates}' : ''}',
+            ),
             style: const pw.TextStyle(fontSize: 10),
           ),
           pw.Text(
-            'People Affected: ${result.extractedEntities.peopleAffected}',
+            safe('People Affected: ${result.extractedEntities.peopleAffected}'),
             style: const pw.TextStyle(fontSize: 10),
           ),
           pw.SizedBox(height: 12),
           _sectionHeader('User-Reported Summary'),
-          pw.Text(result.userReportedSummary, style: const pw.TextStyle(fontSize: 11)),
+          pw.Text(
+            safe(result.userReportedSummary),
+            style: const pw.TextStyle(fontSize: 11),
+          ),
           if (result.visualObservations.isNotEmpty) ...<pw.Widget>[
             pw.SizedBox(height: 12),
             _sectionHeader('AI Visual Observations (Unverified)'),
             for (final String obs in result.visualObservations)
-              pw.Bullet(text: obs, style: const pw.TextStyle(fontSize: 10.5)),
+              pw.Bullet(
+                text: safe(obs),
+                style: const pw.TextStyle(fontSize: 10.5),
+              ),
           ],
           pw.SizedBox(height: 12),
-          _sectionHeader('Immediate Actions (Do Immediately)'),
+          _sectionHeader('Immediate Actions (Do Now)'),
           for (int i = 0; i < result.doNowSteps.length; i++)
             pw.Padding(
               padding: const pw.EdgeInsets.only(bottom: 3),
               child: pw.Text(
-                '${result.checkedDoIndices.contains(i) ? '[DONE]' : '[ ]'} ${result.doNowSteps[i]}',
+                safe(
+                  '${result.checkedDoIndices.contains(i) ? '[DONE]' : '[ ]'} ${result.doNowSteps[i]}',
+                ),
                 style: const pw.TextStyle(fontSize: 10.5),
               ),
             ),
@@ -82,15 +114,20 @@ class PdfExportService {
             pw.SizedBox(height: 12),
             _sectionHeader('Hazards to Avoid'),
             for (final String avoid in result.avoidSteps)
-              pw.Bullet(text: avoid, style: const pw.TextStyle(fontSize: 10.5)),
+              pw.Bullet(
+                text: safe(avoid),
+                style: const pw.TextStyle(fontSize: 10.5),
+              ),
           ],
           if (result.verifiedResources.isNotEmpty) ...<pw.Widget>[
             pw.SizedBox(height: 12),
             _sectionHeader('Verified Official Emergency Helplines (India)'),
             for (final VerifiedResource res in result.verifiedResources)
               pw.Bullet(
-                text: '${res.serviceNameEn}: ${res.phoneNumber}'
-                    '${res.secondaryNumber != null ? ' / ${res.secondaryNumber}' : ''}',
+                text: safe(
+                  '${res.serviceNameEn}: ${res.phoneNumber}'
+                  '${res.secondaryNumber != null ? ' / ${res.secondaryNumber}' : ''}',
+                ),
                 style: const pw.TextStyle(fontSize: 10.5),
               ),
           ],

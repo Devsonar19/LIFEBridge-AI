@@ -19,8 +19,13 @@ void main() {
   });
 
   testWidgets(
-    'TriageDashboardScreen pins Call 112 banner for CRITICAL incidents and shows verified badges',
+    'TriageDashboardScreen renders Side Panel navigation without page scrolling and switches sections',
     (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final TriageResult criticalResult = TriageResult(
         id: 'LB-55555',
         createdAt: DateTime(2026, 12, 13, 12, 15),
@@ -80,6 +85,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
+      // Initial Overview tab + Side Panel quick SOS & Share CTA
       expect(find.byType(PinnedSosBanner), findsOneWidget);
       expect(find.text('Call 112 — National Emergency'), findsOneWidget);
       expect(find.text('AI-Assisted Triage — Verify with Authorities'), findsOneWidget);
@@ -87,6 +93,26 @@ void main() {
       expect(find.text('Verified'), findsOneWidget);
       expect(find.text('Share Situation Report'), findsOneWidget);
       expect(find.text('112'), findsWidgets);
+
+      // Switch to Action Plan via Side Panel
+      await tester.tap(find.text('Action Plan'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Immediate Action Plan'), findsOneWidget);
+      expect(find.text('Stay indoors on upper floor'), findsOneWidget);
+
+      // Switch to Verified Helplines via Side Panel
+      await tester.tap(find.text('Verified Helplines'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Find Nearby on Google Maps'), findsOneWidget);
+
+      // Switch to Situation Report via Side Panel
+      await tester.tap(find.text('Situation Report'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Copy for WhatsApp / SMS'), findsOneWidget);
+      expect(find.text('Export PDF'), findsOneWidget);
     },
   );
 }

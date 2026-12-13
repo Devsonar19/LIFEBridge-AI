@@ -80,6 +80,14 @@ class _IntakeScreenState extends State<IntakeScreen> {
       if (file == null) return;
       final Uint8List bytes = await file.readAsBytes();
       if (bytes.isEmpty) return;
+      if (bytes.lengthInBytes > 4 * 1024 * 1024) {
+        _showNotice(
+          widget.strings.isHindi
+              ? 'ऑडियो फ़ाइल 4 MB से छोटी होनी चाहिए।'
+              : 'Audio file must be under 4 MB.',
+        );
+        return;
+      }
       final String ext = (file.extension ?? 'mp3').toLowerCase();
       final String mime = switch (ext) {
         'wav' => 'audio/wav',
@@ -167,6 +175,11 @@ class _IntakeScreenState extends State<IntakeScreen> {
         _latitude = scenario.sampleLatitude;
         _longitude = scenario.sampleLongitude;
       });
+      _showNotice(
+        widget.strings.isHindi
+            ? 'डेमो लोड किया गया: ${scenario.title(true)}'
+            : 'Loaded demo: ${scenario.title(false)}',
+      );
     } catch (_) {
       setState(() {
         _textController.text = scenario.promptText;

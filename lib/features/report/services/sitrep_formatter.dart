@@ -6,8 +6,9 @@ import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.da
 class SitRepFormatter {
   const SitRepFormatter._();
 
-  static String formatText(TriageResult result) {
-    final bool isHindi = result.languageCode == 'hi';
+  static String formatText(TriageResult result, {String? localeOverride}) {
+    final String activeLocale = localeOverride ?? result.languageCode;
+    final bool isHindi = activeLocale == 'hi';
     final String timestamp =
         DateFormat('dd MMM yyyy, HH:mm').format(result.createdAt);
 
@@ -57,7 +58,9 @@ class SitRepFormatter {
 
     sb.writeln('');
     sb.writeln(
-      isHindi ? '--- तत्काल सुरक्षा जांच सूची ---' : '--- Immediate Action Checklist ---',
+      isHindi
+          ? '--- तत्काल सुरक्षा जांच सूची ---'
+          : '--- Immediate Action Checklist ---',
     );
     for (int i = 0; i < result.doNowSteps.length; i++) {
       final bool done = result.checkedDoIndices.contains(i);
@@ -81,7 +84,7 @@ class SitRepFormatter {
       );
       for (final VerifiedResource res in result.verifiedResources) {
         sb.writeln(
-          '• ${res.serviceName(result.languageCode)}: ${res.phoneNumber}'
+          '• ${res.serviceName(activeLocale)}: ${res.phoneNumber}'
           '${res.secondaryNumber != null ? ' / ${res.secondaryNumber}' : ''}',
         );
       }

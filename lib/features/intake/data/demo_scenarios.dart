@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum ScenarioBadgeTone { primary, urgency, critical }
+/// Visual accent tone assigned to a bundled demo preset card.
+enum ScenarioBadgeTone {
+  /// Default terracotta/primary crisis preset tone.
+  primary,
+
+  /// High-urgency amber/orange tone.
+  urgency,
+
+  /// Critical life-safety crimson tone.
+  critical,
+}
 
 /// Pre-loaded realistic crisis demo preset for instant evaluation.
 class DemoScenario {
+  /// Creates a bundled crisis scenario preset.
   const DemoScenario({
     required this.id,
     required this.titleEn,
@@ -19,22 +30,47 @@ class DemoScenario {
     this.sampleLongitude,
   });
 
+  /// Stable scenario identifier.
   final String id;
+
+  /// English display headline.
   final String titleEn;
+
+  /// Hindi display headline.
   final String titleHi;
+
+  /// English short summary caption.
   final String subtitleEn;
+
+  /// Hindi short summary caption.
   final String subtitleHi;
+
+  /// Pre-filled multilingual emergency prompt text.
   final String promptText;
+
+  /// Asset path of the compressed (`< 80 KB`) JPEG demo photograph.
   final String imageAssetPath;
+
+  /// Unfilled Lucide icon illustrating the emergency category.
   final IconData icon;
+
+  /// Semantic accent tone for the scenario icon badge.
   final ScenarioBadgeTone tone;
+
+  /// Optional sample WGS84 latitude attached to this preset.
   final double? sampleLatitude;
+
+  /// Optional sample WGS84 longitude attached to this preset.
   final double? sampleLongitude;
 
+  /// Localized scenario title.
   String title(bool isHindi) => isHindi ? titleHi : titleEn;
+
+  /// Localized scenario subtitle.
   String subtitle(bool isHindi) => isHindi ? subtitleHi : subtitleEn;
 }
 
+/// Static catalog of compressed one-tap demo presets shown on intake.
 class DemoScenarios {
   const DemoScenarios._();
 

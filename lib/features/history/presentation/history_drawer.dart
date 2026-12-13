@@ -10,23 +10,18 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Frosted glass side drawer showing locally persisted past triage SitReps.
 class HistoryDrawer extends StatelessWidget {
+  /// Creates an incident history drawer bound to [HistoryCubit].
   const HistoryDrawer({
     super.key,
     required this.strings,
     required this.onSelectIncident,
   });
 
+  /// Active localized UI strings.
   final AppStrings strings;
-  final void Function(TriageResult result) onSelectIncident;
 
-  Color _urgencyColor(AppColors colors, UrgencyLevel level) {
-    return switch (level) {
-      UrgencyLevel.critical => colors.critical,
-      UrgencyLevel.high => colors.highUrgency,
-      UrgencyLevel.moderate => colors.moderate,
-      UrgencyLevel.low => colors.verified,
-    };
-  }
+  /// Callback invoked when the user reopens a saved [TriageResult].
+  final void Function(TriageResult result) onSelectIncident;
 
   @override
   Widget build(BuildContext context) {
@@ -41,25 +36,7 @@ class HistoryDrawer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Icon(LucideIcons.history, color: colors.primaryAccent),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        strings.historyTitle,
-                        style: textTheme.titleLarge,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => context.read<HistoryCubit>().clearAll(),
-                    child: Text(strings.clearHistory),
-                  ),
-                ],
-              ),
+              _HistoryDrawerHeader(strings: strings),
               const SizedBox(height: 12),
               Expanded(
                 child: BlocBuilder<HistoryCubit, HistoryState>(
@@ -79,112 +56,10 @@ class HistoryDrawer extends StatelessWidget {
                       itemCount: state.items.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (BuildContext context, int index) {
-                        final TriageResult item = state.items[index];
-                        final String dateStr = DateFormat(
-                          'dd MMM, HH:mm',
-                        ).format(item.createdAt);
-                        final Color dotColor = _urgencyColor(
-                          colors,
-                          item.urgencyLevel,
-                        );
-                        final String urgencyText = strings.urgencyLabel(
-                          item.urgencyLevel.key,
-                        );
-
-                        return GlassCard(
-                          padding: EdgeInsets.zero,
-                          borderRadius: 14,
-                          enableBlur: false,
-                          child: Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Semantics(
-                                  button: true,
-                                  label:
-                                      '${item.title}, $urgencyText, ${item.id}',
-                                  child: InkWell(
-                                    borderRadius: const BorderRadius.horizontal(
-                                      left: Radius.circular(14),
-                                    ),
-                                    onTap: () {
-                                      Navigator.of(context).pop();
-                                      onSelectIncident(item);
-                                    },
-                                    child: ExcludeSemantics(
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(
-                                          minHeight: 56,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.fromLTRB(
-                                            12,
-                                            10,
-                                            4,
-                                            10,
-                                          ),
-                                          child: Row(
-                                            children: <Widget>[
-                                              Container(
-                                                width: 10,
-                                                height: 10,
-                                                decoration: BoxDecoration(
-                                                  color: dotColor,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: <Widget>[
-                                                    Text(
-                                                      item.title,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style:
-                                                          textTheme.labelLarge,
-                                                    ),
-                                                    const SizedBox(height: 2),
-                                                    Text(
-                                                      '$urgencyText • $dateStr',
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style:
-                                                          textTheme.bodySmall,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () => context
-                                    .read<HistoryCubit>()
-                                    .deleteIncident(item.id),
-                                tooltip: strings.deleteIncidentLabel(
-                                  item.title,
-                                ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 48,
-                                  minHeight: 48,
-                                ),
-                                icon: Icon(
-                                  LucideIcons.trash2,
-                                  size: 17,
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
+                        return _HistoryIncidentTile(
+                          item: state.items[index],
+                          strings: strings,
+                          onSelect: onSelectIncident,
                         );
                       },
                     );
@@ -194,6 +69,138 @@ class HistoryDrawer extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HistoryDrawerHeader extends StatelessWidget {
+  const _HistoryDrawerHeader({required this.strings});
+
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = AppColors.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Row(
+      children: <Widget>[
+        Icon(LucideIcons.history, color: colors.primaryAccent),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(strings.historyTitle, style: textTheme.titleLarge),
+          ),
+        ),
+        TextButton(
+          onPressed: () => context.read<HistoryCubit>().clearAll(),
+          child: Text(strings.clearHistory),
+        ),
+      ],
+    );
+  }
+}
+
+class _HistoryIncidentTile extends StatelessWidget {
+  const _HistoryIncidentTile({
+    required this.item,
+    required this.strings,
+    required this.onSelect,
+  });
+
+  final TriageResult item;
+  final AppStrings strings;
+  final void Function(TriageResult result) onSelect;
+
+  Color _urgencyColor(AppColors colors, UrgencyLevel level) {
+    return switch (level) {
+      UrgencyLevel.critical => colors.critical,
+      UrgencyLevel.high => colors.highUrgency,
+      UrgencyLevel.moderate => colors.moderate,
+      UrgencyLevel.low => colors.verified,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = AppColors.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String dateStr = DateFormat('dd MMM, HH:mm').format(item.createdAt);
+    final Color dotColor = _urgencyColor(colors, item.urgencyLevel);
+    final String urgencyText = strings.urgencyLabel(item.urgencyLevel.key);
+
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 14,
+      enableBlur: false,
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Semantics(
+              button: true,
+              label: '${item.title}, $urgencyText, ${item.id}',
+              child: InkWell(
+                borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(14),
+                ),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  onSelect(item);
+                },
+                child: ExcludeSemantics(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+                      child: Row(
+                        children: <Widget>[
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: dotColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.labelLarge,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '$urgencyText • $dateStr',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            onPressed: () =>
+                context.read<HistoryCubit>().deleteIncident(item.id),
+            tooltip: strings.deleteIncidentLabel(item.title),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            icon: Icon(LucideIcons.trash2, size: 17, color: colors.textMuted),
+          ),
+        ],
       ),
     );
   }

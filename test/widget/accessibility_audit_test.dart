@@ -21,7 +21,7 @@ void main() {
   TriageResult makeSampleResult() {
     return TriageResult(
       id: 'LB-8888',
-      createdAt: DateTime(2026, 12, 13, 16, 0),
+      createdAt: DateTime(2026, 12, 13, 16),
       crisisCategory: CrisisCategory.flood,
       urgencyLevel: UrgencyLevel.high,
       urgencyReason: 'Rising street water near residential colony.',

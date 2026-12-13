@@ -31,7 +31,7 @@ void main() {
 
   final TriageResult sampleResult = TriageResult(
     id: 'LB-90001',
-    createdAt: DateTime(2026, 12, 13, 12, 0),
+    createdAt: DateTime(2026, 12, 13, 12),
     crisisCategory: CrisisCategory.roadAccident,
     urgencyLevel: UrgencyLevel.critical,
     urgencyReason: 'Injured passengers on highway.',

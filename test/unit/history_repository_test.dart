@@ -12,7 +12,7 @@ void main() {
   TriageResult makeResult(String id, String title) {
     return TriageResult(
       id: id,
-      createdAt: DateTime(2026, 12, 13, 12, 0),
+      createdAt: DateTime(2026, 12, 13, 12),
       crisisCategory: CrisisCategory.flood,
       urgencyLevel: UrgencyLevel.high,
       urgencyReason: 'Rising water.',

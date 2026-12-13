@@ -10,7 +10,7 @@ void main() {
   TriageResult makeResult(String id, String title) {
     return TriageResult(
       id: id,
-      createdAt: DateTime(2026, 12, 13, 12, 0),
+      createdAt: DateTime(2026, 12, 13, 12),
       crisisCategory: CrisisCategory.flood,
       urgencyLevel: UrgencyLevel.high,
       urgencyReason: 'Water rising near school.',
@@ -50,7 +50,7 @@ void main() {
         await cubit.clearAll();
       },
       expect: () => <HistoryState>[
-        const HistoryState(items: <TriageResult>[], isLoaded: true),
+        const HistoryState(isLoaded: true),
         HistoryState(
           items: <TriageResult>[makeResult('LB-1', 'Flood Report')],
           isLoaded: true,
@@ -66,7 +66,7 @@ void main() {
           items: <TriageResult>[makeResult('LB-2', 'Highway Report')],
           isLoaded: true,
         ),
-        const HistoryState(items: <TriageResult>[], isLoaded: true),
+        const HistoryState(isLoaded: true),
       ],
     );
   });

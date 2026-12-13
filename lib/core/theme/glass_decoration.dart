@@ -73,7 +73,7 @@ class GlassDecoration {
       color:
           tintColor ?? (elevated ? colors.glassFillElevated : colors.glassFill),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: borderColor ?? colors.glassBorder, width: 1),
+      border: Border.all(color: borderColor ?? colors.glassBorder),
     );
   }
 }

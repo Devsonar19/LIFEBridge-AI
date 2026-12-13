@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Centerpiece floating frosted glass multimodal intake card.
 class MultimodalInputCard extends StatelessWidget {
+  /// Creates the floating glass intake card accepting text, photo, voice, and GPS.
   const MultimodalInputCard({
     super.key,
     required this.strings,
@@ -33,30 +34,61 @@ class MultimodalInputCard extends StatelessWidget {
     required this.onMessage,
   });
 
+  /// Active localized UI strings.
   final AppStrings strings;
+
+  /// Controller for free-form crisis text in English, Hindi, or Hinglish.
   final TextEditingController textController;
+
+  /// Compressed JPEG photo bytes when attached.
   final Uint8List? imageBytes;
+
+  /// Recorded WAV or uploaded audio file bytes when attached.
   final Uint8List? audioBytes;
+
+  /// Duration in seconds of a recorded microphone voice note.
   final int? audioDurationSeconds;
+
+  /// Formatted WGS84 GPS coordinates string when captured.
   final String? gpsCoordinates;
+
+  /// Shows loading indicator on GPS button while acquiring device location.
   final bool isLocatingGps;
+
+  /// Callback triggered when tapping Add Photo.
   final VoidCallback onPickImage;
+
+  /// Callback triggered when dismissing the attached photo.
   final VoidCallback onRemoveImage;
+
+  /// Callback receiving recorded WAV bytes and duration.
   final void Function(Uint8List wavBytes, int durationSeconds) onAudioCaptured;
+
+  /// Fallback callback to pick a saved audio file.
   final VoidCallback onPickAudioFile;
+
+  /// Callback triggered when dismissing the attached audio clip.
   final VoidCallback onRemoveAudio;
+
+  /// Callback triggered when tapping Attach GPS.
   final VoidCallback onAttachGps;
+
+  /// Callback triggered when dismissing the attached GPS coordinates.
   final VoidCallback onRemoveGps;
+
+  /// Primary CTA callback submitting the multimodal emergency input.
   final VoidCallback onAnalyze;
+
+  /// Displays non-blocking status or permission feedback to the user.
   final void Function(String message) onMessage;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool compactButtons = MediaQuery.sizeOf(context).width < 520;
     final bool hasAttachments =
         imageBytes != null || audioBytes != null || gpsCoordinates != null;
-    final bool compactButtons = MediaQuery.sizeOf(context).width < 520;
 
     return GlassCard(
       padding: EdgeInsets.all(compactButtons ? 20 : 28),
@@ -89,72 +121,26 @@ class MultimodalInputCard extends StatelessWidget {
           ),
           if (hasAttachments) ...<Widget>[
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: <Widget>[
-                if (imageBytes != null)
-                  _ImagePreviewChip(
-                    bytes: imageBytes!,
-                    photoSemantic: strings.uploadedPhotoSemantic,
-                    removeLabel: strings.removeImageLabel,
-                    onRemove: onRemoveImage,
-                  ),
-                if (audioBytes != null)
-                  _VerifiedAttachmentPill(
-                    label: audioDurationSeconds != null
-                        ? '${strings.audioRecorded} (${audioDurationSeconds}s)'
-                        : strings.audioRecorded,
-                    removeLabel: strings.removeAttachmentLabel(
-                      strings.audioRecorded,
-                    ),
-                    onRemove: onRemoveAudio,
-                  ),
-                if (gpsCoordinates != null)
-                  _VerifiedAttachmentPill(
-                    label: '${strings.gpsAttached}: $gpsCoordinates',
-                    removeLabel: strings.removeAttachmentLabel(
-                      strings.gpsAttached,
-                    ),
-                    onRemove: onRemoveGps,
-                  ),
-              ],
+            _AttachmentPreviewBar(
+              strings: strings,
+              imageBytes: imageBytes,
+              audioBytes: audioBytes,
+              audioDurationSeconds: audioDurationSeconds,
+              gpsCoordinates: gpsCoordinates,
+              onRemoveImage: onRemoveImage,
+              onRemoveAudio: onRemoveAudio,
+              onRemoveGps: onRemoveGps,
             ),
           ],
           const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: TactileGlassButton(
-                  icon: LucideIcons.camera,
-                  label: strings.addPhoto,
-                  compact: compactButtons,
-                  onTap: onPickImage,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: VoiceRecorderButton(
-                  strings: strings,
-                  compact: compactButtons,
-                  onAudioCaptured: onAudioCaptured,
-                  onError: onMessage,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TactileGlassButton(
-                  icon: LucideIcons.locateFixed,
-                  label: isLocatingGps
-                      ? strings.gpsFetching
-                      : strings.attachGps,
-                  compact: compactButtons,
-                  isLoading: isLocatingGps,
-                  onTap: isLocatingGps ? null : onAttachGps,
-                ),
-              ),
-            ],
+          _MediaActionRow(
+            strings: strings,
+            compactButtons: compactButtons,
+            isLocatingGps: isLocatingGps,
+            onPickImage: onPickImage,
+            onAudioCaptured: onAudioCaptured,
+            onAttachGps: onAttachGps,
+            onMessage: onMessage,
           ),
           const SizedBox(height: 8),
           Align(
@@ -174,40 +160,162 @@ class MultimodalInputCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          AnimatedPressScale(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: GlassDecoration.primaryButtonShadows(colors),
-              ),
-              child: ElevatedButton(
-                onPressed: onAnalyze,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    const Icon(LucideIcons.sparkles, size: 19),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        strings.analyzeCrisis,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(LucideIcons.arrowRight, size: 18),
-                  ],
-                ),
-              ),
+          _AnalyzeCtaButton(label: strings.analyzeCrisis, onAnalyze: onAnalyze),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttachmentPreviewBar extends StatelessWidget {
+  const _AttachmentPreviewBar({
+    required this.strings,
+    required this.imageBytes,
+    required this.audioBytes,
+    required this.audioDurationSeconds,
+    required this.gpsCoordinates,
+    required this.onRemoveImage,
+    required this.onRemoveAudio,
+    required this.onRemoveGps,
+  });
+
+  final AppStrings strings;
+  final Uint8List? imageBytes;
+  final Uint8List? audioBytes;
+  final int? audioDurationSeconds;
+  final String? gpsCoordinates;
+  final VoidCallback onRemoveImage;
+  final VoidCallback onRemoveAudio;
+  final VoidCallback onRemoveGps;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        if (imageBytes != null)
+          _ImagePreviewChip(
+            bytes: imageBytes!,
+            photoSemantic: strings.uploadedPhotoSemantic,
+            removeLabel: strings.removeImageLabel,
+            onRemove: onRemoveImage,
+          ),
+        if (audioBytes != null)
+          _VerifiedAttachmentPill(
+            label: audioDurationSeconds != null
+                ? '${strings.audioRecorded} (${audioDurationSeconds}s)'
+                : strings.audioRecorded,
+            removeLabel: strings.removeAttachmentLabel(strings.audioRecorded),
+            onRemove: onRemoveAudio,
+          ),
+        if (gpsCoordinates != null)
+          _VerifiedAttachmentPill(
+            label: '${strings.gpsAttached}: $gpsCoordinates',
+            removeLabel: strings.removeAttachmentLabel(strings.gpsAttached),
+            onRemove: onRemoveGps,
+          ),
+      ],
+    );
+  }
+}
+
+class _MediaActionRow extends StatelessWidget {
+  const _MediaActionRow({
+    required this.strings,
+    required this.compactButtons,
+    required this.isLocatingGps,
+    required this.onPickImage,
+    required this.onAudioCaptured,
+    required this.onAttachGps,
+    required this.onMessage,
+  });
+
+  final AppStrings strings;
+  final bool compactButtons;
+  final bool isLocatingGps;
+  final VoidCallback onPickImage;
+  final void Function(Uint8List wavBytes, int durationSeconds) onAudioCaptured;
+  final VoidCallback onAttachGps;
+  final void Function(String message) onMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: TactileGlassButton(
+            icon: LucideIcons.camera,
+            label: strings.addPhoto,
+            compact: compactButtons,
+            onTap: onPickImage,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: VoiceRecorderButton(
+            strings: strings,
+            compact: compactButtons,
+            onAudioCaptured: onAudioCaptured,
+            onError: onMessage,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TactileGlassButton(
+            icon: LucideIcons.locateFixed,
+            label: isLocatingGps ? strings.gpsFetching : strings.attachGps,
+            compact: compactButtons,
+            isLoading: isLocatingGps,
+            onTap: isLocatingGps ? null : onAttachGps,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AnalyzeCtaButton extends StatelessWidget {
+  const _AnalyzeCtaButton({required this.label, required this.onAnalyze});
+
+  final String label;
+  final VoidCallback onAnalyze;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = AppColors.of(context);
+    return AnimatedPressScale(
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: GlassDecoration.primaryButtonShadows(colors),
+        ),
+        child: ElevatedButton(
+          onPressed: onAnalyze,
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
             ),
           ),
-        ],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              const Icon(LucideIcons.sparkles, size: 19),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(LucideIcons.arrowRight, size: 18),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -301,7 +409,7 @@ class _VerifiedAttachmentPill extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(
               LucideIcons.x,
-              size: 16,
+              size: 15,
               color: colors.onVerifiedContainer,
             ),
           ),

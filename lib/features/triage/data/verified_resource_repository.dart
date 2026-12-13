@@ -114,6 +114,5 @@ class VerifiedResourceRepository {
     categoryHi: 'चिकित्सा आपातकाल',
     descriptionEn: 'Toll-free emergency ambulance service.',
     descriptionHi: 'निःशुल्क आपातकालीन एम्बुलेंस सेवा।',
-    isPrimarySos: false,
   );
 }

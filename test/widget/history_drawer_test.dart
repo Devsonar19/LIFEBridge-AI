@@ -27,7 +27,7 @@ void main() {
       final HistoryRepository repo = HistoryRepository();
       final TriageResult sample = TriageResult(
         id: 'LB-20261',
-        createdAt: DateTime(2026, 12, 13, 13, 0),
+        createdAt: DateTime(2026, 12, 13, 13),
         crisisCategory: CrisisCategory.roadAccident,
         urgencyLevel: UrgencyLevel.critical,
         urgencyReason: 'Highway collision.',

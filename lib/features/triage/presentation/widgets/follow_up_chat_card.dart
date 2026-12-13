@@ -5,6 +5,7 @@ import 'package:lifebridge_ai/core/widgets/animated_press_scale.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/follow_up_message.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
+import 'package:lifebridge_ai/features/triage/presentation/widgets/chat_message_bubbles.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Context-aware step-by-step AI follow-up chat panel grounded in the active incident.
@@ -79,8 +80,6 @@ class _FollowUpChatCardState extends State<FollowUpChatCard> {
 
   @override
   Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return GlassCard(
@@ -89,76 +88,17 @@ class _FollowUpChatCardState extends State<FollowUpChatCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(
-                LucideIcons.messagesSquare,
-                size: 20,
-                color: colors.primaryAccent,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    widget.strings.chatTitle,
-                    style: textTheme.titleLarge,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  widget.strings.aiAssistedTag,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: colors.onPrimaryContainer,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          _ChatHeader(strings: widget.strings),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: colors.glassFillElevated,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.glassBorder),
-            ),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  LucideIcons.shieldAlert,
-                  size: 15,
-                  color: colors.highUrgency,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    '${widget.strings.chatContextPrefix} ${widget.result.title} — ${widget.strings.chatDisclaimer}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textMuted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          _ChatContextNotice(
+            incidentTitle: widget.result.title,
+            strings: widget.strings,
           ),
           const SizedBox(height: 12),
           Expanded(
             child: widget.messages.isEmpty
                 ? SingleChildScrollView(
-                    child: _EmptyChatPrompts(
+                    child: ChatEmptyPrompts(
                       strings: widget.strings,
                       onSelectPrompt: _submitText,
                     ),
@@ -171,67 +111,26 @@ class _FollowUpChatCardState extends State<FollowUpChatCard> {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (BuildContext context, int index) {
                       if (index >= widget.messages.length) {
-                        return _ThinkingBubble(
+                        return ChatThinkingBubble(
                           strings: widget.strings,
                           reduceMotion: reduceMotion,
                         );
                       }
                       final FollowUpMessage msg = widget.messages[index];
-                      final bool isLatestAssistant =
-                          !msg.isUser && index == widget.messages.length - 1;
-                      return _ChatBubble(
+                      return ChatMessageBubble(
                         message: msg,
-                        isLiveRegion: isLatestAssistant,
+                        isLiveRegion:
+                            !msg.isUser && index == widget.messages.length - 1,
                       );
                     },
                   ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: colors.glassFillElevated,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: colors.outline.withValues(alpha: 0.65),
-                    ),
-                  ),
-                  child: TextField(
-                    controller: _controller,
-                    enabled: !widget.isSending,
-                    maxLength: 600,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _submitText(),
-                    style: textTheme.bodyMedium,
-                    decoration: InputDecoration(
-                      hintText: widget.strings.chatInputHint,
-                      border: InputBorder.none,
-                      counterText: '',
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              AnimatedPressScale(
-                enabled: !widget.isSending,
-                child: IconButton.filled(
-                  onPressed: widget.isSending ? null : _submitText,
-                  tooltip: widget.strings.chatSendLabel,
-                  style: IconButton.styleFrom(
-                    backgroundColor: colors.primaryAccent,
-                    foregroundColor: colors.onPrimaryAccent,
-                    disabledBackgroundColor: colors.outline.withValues(
-                      alpha: 0.25,
-                    ),
-                    minimumSize: const Size(48, 48),
-                  ),
-                  icon: const Icon(LucideIcons.sendHorizontal, size: 19),
-                ),
-              ),
-            ],
+          _ChatComposerRow(
+            controller: _controller,
+            isSending: widget.isSending,
+            strings: widget.strings,
+            onSubmit: _submitText,
           ),
         ],
       ),
@@ -239,162 +138,143 @@ class _FollowUpChatCardState extends State<FollowUpChatCard> {
   }
 }
 
-class _EmptyChatPrompts extends StatelessWidget {
-  const _EmptyChatPrompts({
-    required this.strings,
-    required this.onSelectPrompt,
-  });
+class _ChatHeader extends StatelessWidget {
+  const _ChatHeader({required this.strings});
 
   final AppStrings strings;
-  final void Function(String prompt) onSelectPrompt;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: <Widget>[
-        Text(
-          strings.chatEmptyHint,
-          style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+        Icon(LucideIcons.messagesSquare, size: 20, color: colors.primaryAccent),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(strings.chatTitle, style: textTheme.titleLarge),
+          ),
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: strings.chatQuickPrompts.map((String prompt) {
-            return AnimatedPressScale(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: ActionChip(
-                  onPressed: () => onSelectPrompt(prompt),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  backgroundColor: colors.glassFillElevated,
-                  side: BorderSide(
-                    color: colors.outline.withValues(alpha: 0.55),
-                  ),
-                  avatar: Icon(
-                    LucideIcons.sparkles,
-                    size: 15,
-                    color: colors.primaryAccent,
-                  ),
-                  label: Text(
-                    prompt,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            strings.aiAssistedTag,
+            style: textTheme.labelSmall?.copyWith(
+              color: colors.onPrimaryContainer,
+              fontSize: 11,
+            ),
+          ),
         ),
       ],
     );
   }
 }
 
-class _ChatBubble extends StatelessWidget {
-  const _ChatBubble({required this.message, required this.isLiveRegion});
+class _ChatContextNotice extends StatelessWidget {
+  const _ChatContextNotice({
+    required this.incidentTitle,
+    required this.strings,
+  });
 
-  final FollowUpMessage message;
-  final bool isLiveRegion;
+  final String incidentTitle;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = AppColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.glassFillElevated,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.glassBorder),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(LucideIcons.shieldAlert, size: 15, color: colors.highUrgency),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${strings.chatContextPrefix} $incidentTitle — ${strings.chatDisclaimer}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChatComposerRow extends StatelessWidget {
+  const _ChatComposerRow({
+    required this.controller,
+    required this.isSending,
+    required this.strings,
+    required this.onSubmit,
+  });
+
+  final TextEditingController controller;
+  final bool isSending;
+  final AppStrings strings;
+  final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
 
-    final Color bg = message.isError
-        ? colors.criticalContainer
-        : (message.isUser ? colors.primaryContainer : colors.glassFillElevated);
-    final Color fg = message.isError
-        ? colors.onCriticalContainer
-        : (message.isUser ? colors.onPrimaryContainer : colors.textPrimary);
-    final Color border = message.isError
-        ? colors.critical.withValues(alpha: 0.45)
-        : (message.isUser
-              ? colors.primaryAccent.withValues(alpha: 0.35)
-              : colors.glassBorder);
-
-    return Align(
-      alignment: message.isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Semantics(
-          liveRegion: isLiveRegion,
+    return Row(
+      children: <Widget>[
+        Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: border),
+              color: colors.glassFillElevated,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: colors.outline.withValues(alpha: 0.65)),
             ),
-            child: SelectableText(
-              message.text,
-              style: textTheme.bodyMedium?.copyWith(color: fg, height: 1.48),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ThinkingBubble extends StatelessWidget {
-  const _ThinkingBubble({required this.strings, required this.reduceMotion});
-
-  final AppStrings strings;
-  final bool reduceMotion;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Semantics(
-        liveRegion: true,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: colors.glassFillElevated,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: colors.glassBorder),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (reduceMotion)
-                Icon(
-                  LucideIcons.hourglass,
-                  size: 16,
-                  color: colors.primaryAccent,
-                )
-              else
-                SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.primaryAccent,
-                  ),
-                ),
-              const SizedBox(width: 10),
-              Flexible(
-                child: Text(
-                  strings.chatThinking,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: colors.textSecondary),
-                ),
+            child: TextField(
+              controller: controller,
+              enabled: !isSending,
+              maxLength: 600,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => onSubmit(),
+              style: textTheme.bodyMedium,
+              decoration: InputDecoration(
+                hintText: strings.chatInputHint,
+                border: InputBorder.none,
+                counterText: '',
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: 8),
+        AnimatedPressScale(
+          enabled: !isSending,
+          child: IconButton.filled(
+            onPressed: isSending ? null : onSubmit,
+            tooltip: strings.chatSendLabel,
+            style: IconButton.styleFrom(
+              backgroundColor: colors.primaryAccent,
+              foregroundColor: colors.onPrimaryAccent,
+              disabledBackgroundColor: colors.outline.withValues(alpha: 0.25),
+              minimumSize: const Size(48, 48),
+            ),
+            icon: const Icon(LucideIcons.sendHorizontal, size: 19),
+          ),
+        ),
+      ],
     );
   }
 }

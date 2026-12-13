@@ -47,7 +47,7 @@ void main() {
       final _FakeSitRepExporter exporter = _FakeSitRepExporter();
       final TriageResult sample = TriageResult(
         id: 'LB-77777',
-        createdAt: DateTime(2026, 12, 13, 14, 0),
+        createdAt: DateTime(2026, 12, 13, 14),
         crisisCategory: CrisisCategory.flood,
         urgencyLevel: UrgencyLevel.high,
         urgencyReason: 'Waterlogged street.',

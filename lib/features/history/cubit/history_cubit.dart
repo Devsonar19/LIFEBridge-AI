@@ -50,6 +50,6 @@ class HistoryCubit extends Cubit<HistoryState> {
   /// Clears all locally persisted incidents.
   Future<void> clearAll() async {
     await repository.clearAll();
-    emit(const HistoryState(items: <TriageResult>[], isLoaded: true));
+    emit(const HistoryState(isLoaded: true));
   }
 }

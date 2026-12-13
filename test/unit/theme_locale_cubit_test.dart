@@ -37,8 +37,8 @@ void main() {
         await cubit.toggleTheme();
       },
       expect: () => const <ThemeLocaleState>[
-        ThemeLocaleState(themeMode: ThemeMode.dark, localeCode: 'en'),
-        ThemeLocaleState(themeMode: ThemeMode.light, localeCode: 'en'),
+        ThemeLocaleState(themeMode: ThemeMode.dark),
+        ThemeLocaleState(),
       ],
     );
 
@@ -51,9 +51,9 @@ void main() {
         await cubit.toggleLocale();
       },
       expect: () => const <ThemeLocaleState>[
-        ThemeLocaleState(themeMode: ThemeMode.light, localeCode: 'en'),
-        ThemeLocaleState(themeMode: ThemeMode.light, localeCode: 'hi'),
-        ThemeLocaleState(themeMode: ThemeMode.light, localeCode: 'en'),
+        ThemeLocaleState(),
+        ThemeLocaleState(localeCode: 'hi'),
+        ThemeLocaleState(),
       ],
       verify: (_) async {
         final SharedPreferences prefs = await SharedPreferences.getInstance();

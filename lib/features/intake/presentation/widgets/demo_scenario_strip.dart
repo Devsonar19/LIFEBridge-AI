@@ -134,7 +134,6 @@ class _ScenarioCard extends StatelessWidget {
         label: '$title: $subtitle',
         child: GlassCard(
           padding: EdgeInsets.zero,
-          borderRadius: 20,
           enableBlur: false,
           child: InkWell(
             borderRadius: BorderRadius.circular(20),

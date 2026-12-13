@@ -32,7 +32,6 @@ class ActionPlanCard extends StatelessWidget {
 
     return GlassCard(
       enableBlur: false,
-      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

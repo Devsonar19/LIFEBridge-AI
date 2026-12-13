@@ -3,18 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Immutable UI theme mode and active EN/HI locale state.
 class ThemeLocaleState extends Equatable {
+  /// Creates a theme and locale state defaulting to light mode and English.
   const ThemeLocaleState({
     this.themeMode = ThemeMode.light,
     this.localeCode = 'en',
   });
 
+  /// Active Flutter theme mode (`ThemeMode.light` or `ThemeMode.dark`).
   final ThemeMode themeMode;
+
+  /// Active ISO language code (`en` or `hi`).
   final String localeCode;
 
+  /// True when Dark Mode is active.
   bool get isDark => themeMode == ThemeMode.dark;
+
+  /// True when Hindi (`hi`) UI localization is active.
   bool get isHindi => localeCode == 'hi';
 
+  /// Returns a copy with updated [themeMode] or [localeCode].
   ThemeLocaleState copyWith({ThemeMode? themeMode, String? localeCode}) {
     return ThemeLocaleState(
       themeMode: themeMode ?? this.themeMode,

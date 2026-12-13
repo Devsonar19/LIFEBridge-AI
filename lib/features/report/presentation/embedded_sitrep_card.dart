@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
-import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
+import 'package:lifebridge_ai/features/report/presentation/widgets/sitrep_action_view.dart';
 import 'package:lifebridge_ai/features/report/services/sitrep_exporter.dart';
-import 'package:lifebridge_ai/features/report/services/sitrep_formatter.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Embedded Situation Report card rendered inside the Dashboard SitRep tab.
 class EmbeddedSitRepCard extends StatelessWidget {
+  /// Creates an embedded Situation Report card for the side-panel tab view.
   const EmbeddedSitRepCard({
     super.key,
     required this.result,
@@ -19,17 +18,22 @@ class EmbeddedSitRepCard extends StatelessWidget {
     this.exporter = const PdfSitRepExporter(),
   });
 
+  /// Triaged incident data formatted into the SitRep.
   final TriageResult result;
+
+  /// Active localized UI strings.
   final AppStrings strings;
+
+  /// Locale code (`en` or `hi`) used to format the SitRep body.
   final String localeCode;
+
+  /// PDF exporter implementation.
   final SitRepExporter exporter;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final String formatted =
-        SitRepFormatter.formatText(result, localeOverride: localeCode);
 
     return GlassCard(
       enableBlur: false,
@@ -50,50 +54,12 @@ class EmbeddedSitRepCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: colors.glassFillElevated,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: colors.glassBorder),
-            ),
-            child: SelectableText(
-              formatted,
-              style: textTheme.bodyMedium?.copyWith(
-                fontFamily: 'monospace',
-                fontSize: 13,
-                height: 1.5,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 12,
-            runSpacing: 10,
-            children: <Widget>[
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: GlassDecoration.primaryButtonShadows(colors),
-                ),
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: formatted));
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(strings.copiedToast)),
-                    );
-                  },
-                  icon: const Icon(LucideIcons.copy, size: 18),
-                  label: Text(strings.copyWhatsApp),
-                ),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => exporter.export(result),
-                icon: const Icon(LucideIcons.download, size: 18),
-                label: Text(strings.exportPdf),
-              ),
-            ],
+          SitRepActionView(
+            result: result,
+            strings: strings,
+            localeCode: localeCode,
+            exporter: exporter,
+            previewBackground: colors.glassFillElevated,
           ),
         ],
       ),

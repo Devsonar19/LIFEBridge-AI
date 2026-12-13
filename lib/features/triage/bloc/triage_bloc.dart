@@ -69,18 +69,15 @@ class TriageBloc extends Bloc<TriageEvent, TriageState> {
     await _runTriage(input, emit);
   }
 
-  Future<void> _runTriage(
-    CrisisInput input,
-    Emitter<TriageState> emit,
-  ) async {
+  Future<void> _runTriage(CrisisInput input, Emitter<TriageState> emit) async {
     emit(TriageLoading(stageIndex: 0, input: input));
     emit(TriageLoading(stageIndex: 1, input: input));
 
     try {
       final TriageResult parsed = await triageService.analyzeCrisis(input);
       emit(TriageLoading(stageIndex: 2, input: input));
-      final List<VerifiedResource> verified =
-          await resourceRepository.resolveResources(parsed.resourceCategories);
+      final List<VerifiedResource> verified = await resourceRepository
+          .resolveResources(parsed.resourceCategories);
 
       final TriageResult complete = parsed.copyWith(
         verifiedResources: verified,
@@ -89,8 +86,8 @@ class TriageBloc extends Bloc<TriageEvent, TriageState> {
       onResultReady?.call(complete);
       emit(TriageLoaded(result: complete, input: input));
     } catch (e) {
-      final List<VerifiedResource> defaults =
-          await resourceRepository.getOfflineEmergencyDefaults();
+      final List<VerifiedResource> defaults = await resourceRepository
+          .getOfflineEmergencyDefaults();
       emit(
         TriageError(
           message: e.toString(),
@@ -101,18 +98,16 @@ class TriageBloc extends Bloc<TriageEvent, TriageState> {
     }
   }
 
-  void _onDoStepToggled(
-    TriageDoStepToggled event,
-    Emitter<TriageState> emit,
-  ) {
+  void _onDoStepToggled(TriageDoStepToggled event, Emitter<TriageState> emit) {
     final TriageState current = state;
     if (current is! TriageLoaded) return;
     final Set<int> updated = Set<int>.from(current.result.checkedDoIndices);
     if (!updated.add(event.index)) {
       updated.remove(event.index);
     }
-    final TriageResult updatedResult =
-        current.result.copyWith(checkedDoIndices: updated);
+    final TriageResult updatedResult = current.result.copyWith(
+      checkedDoIndices: updated,
+    );
     onResultReady?.call(updatedResult);
     emit(current.copyWith(result: updatedResult));
   }
@@ -127,8 +122,9 @@ class TriageBloc extends Bloc<TriageEvent, TriageState> {
     if (!updated.add(event.index)) {
       updated.remove(event.index);
     }
-    final TriageResult updatedResult =
-        current.result.copyWith(checkedAvoidIndices: updated);
+    final TriageResult updatedResult = current.result.copyWith(
+      checkedAvoidIndices: updated,
+    );
     onResultReady?.call(updatedResult);
     emit(current.copyWith(result: updatedResult));
   }

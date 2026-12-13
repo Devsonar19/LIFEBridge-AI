@@ -45,7 +45,9 @@ void main() {
       await tester.tap(find.text('Analyze Crisis'));
       await tester.pump();
       expect(
-        find.text('Please enter details, attach a photo, or record a voice note first.'),
+        find.text(
+          'Please enter details, attach a photo, or record a voice note first.',
+        ),
         findsOneWidget,
       );
 

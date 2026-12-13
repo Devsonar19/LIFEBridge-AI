@@ -130,14 +130,14 @@ class VerifiedResourcesCard extends StatelessWidget {
                     Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
-                        boxShadow:
-                            GlassDecoration.verifiedButtonShadows(colors),
+                        boxShadow: GlassDecoration.verifiedButtonShadows(
+                          colors,
+                        ),
                       ),
                       child: Semantics(
                         button: true,
                         label:
                             '${strings.callNow} ${res.phoneNumber} (${res.serviceName(localeCode)})',
-                        excludeSemantics: true,
                         child: ElevatedButton.icon(
                           onPressed: () => EmergencyLauncher.callOrCopy(
                             context,
@@ -151,7 +151,7 @@ class VerifiedResourcesCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                           ),
                           icon: const Icon(LucideIcons.phone, size: 16),
-                          label: Text(strings.callNow),
+                          label: ExcludeSemantics(child: Text(strings.callNow)),
                         ),
                       ),
                     ),
@@ -180,7 +180,6 @@ class VerifiedResourcesCard extends StatelessWidget {
                     (String query) => Semantics(
                       button: true,
                       label: strings.findOnMapsLabel(query),
-                      excludeSemantics: true,
                       child: OutlinedButton.icon(
                         onPressed: () => EmergencyLauncher.openMapsSearch(
                           context,
@@ -191,7 +190,7 @@ class VerifiedResourcesCard extends StatelessWidget {
                           size: 16,
                           color: colors.primaryAccent,
                         ),
-                        label: Text(query),
+                        label: ExcludeSemantics(child: Text(query)),
                       ),
                     ),
                   )

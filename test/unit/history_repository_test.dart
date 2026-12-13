@@ -37,24 +37,29 @@ void main() {
   }
 
   group('HistoryRepository', () {
-    test('saves, deduplicates, deletes, and clears incident history locally', () async {
-      final HistoryRepository repo = HistoryRepository();
+    test(
+      'saves, deduplicates, deletes, and clears incident history locally',
+      () async {
+        final HistoryRepository repo = HistoryRepository();
 
-      await repo.saveIncident(makeResult('LB-1', 'First'));
-      await repo.saveIncident(makeResult('LB-2', 'Second'));
-      await repo.saveIncident(makeResult('LB-1', 'First Updated'));
+        await repo.saveIncident(makeResult('LB-1', 'First'));
+        await repo.saveIncident(makeResult('LB-2', 'Second'));
+        await repo.saveIncident(makeResult('LB-1', 'First Updated'));
 
-      final List<TriageResult> loaded = await repo.loadHistory();
-      expect(loaded, hasLength(2));
-      expect(loaded.first.id, 'LB-1');
-      expect(loaded.first.title, 'First Updated');
+        final List<TriageResult> loaded = await repo.loadHistory();
+        expect(loaded, hasLength(2));
+        expect(loaded.first.id, 'LB-1');
+        expect(loaded.first.title, 'First Updated');
 
-      final List<TriageResult> afterDelete = await repo.deleteIncident('LB-2');
-      expect(afterDelete, hasLength(1));
-      expect(afterDelete.first.id, 'LB-1');
+        final List<TriageResult> afterDelete = await repo.deleteIncident(
+          'LB-2',
+        );
+        expect(afterDelete, hasLength(1));
+        expect(afterDelete.first.id, 'LB-1');
 
-      await repo.clearAll();
-      expect(await repo.loadHistory(), isEmpty);
-    });
+        await repo.clearAll();
+        expect(await repo.loadHistory(), isEmpty);
+      },
+    );
   });
 }

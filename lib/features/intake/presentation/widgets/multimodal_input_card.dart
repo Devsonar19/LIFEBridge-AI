@@ -6,6 +6,7 @@ import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
 import 'package:lifebridge_ai/core/utils/input_sanitizer.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
+import 'package:lifebridge_ai/core/widgets/tactile_glass_button.dart';
 import 'package:lifebridge_ai/features/intake/presentation/widgets/voice_recorder_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -101,15 +102,17 @@ class MultimodalInputCard extends StatelessWidget {
                     label: audioDurationSeconds != null
                         ? '${strings.audioRecorded} (${audioDurationSeconds}s)'
                         : strings.audioRecorded,
-                    removeLabel:
-                        strings.removeAttachmentLabel(strings.audioRecorded),
+                    removeLabel: strings.removeAttachmentLabel(
+                      strings.audioRecorded,
+                    ),
                     onRemove: onRemoveAudio,
                   ),
                 if (gpsCoordinates != null)
                   _VerifiedAttachmentPill(
                     label: '${strings.gpsAttached}: $gpsCoordinates',
-                    removeLabel:
-                        strings.removeAttachmentLabel(strings.gpsAttached),
+                    removeLabel: strings.removeAttachmentLabel(
+                      strings.gpsAttached,
+                    ),
                     onRemove: onRemoveGps,
                   ),
               ],
@@ -119,7 +122,7 @@ class MultimodalInputCard extends StatelessWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: _TactileGlassButton(
+                child: TactileGlassButton(
                   icon: LucideIcons.camera,
                   label: strings.addPhoto,
                   compact: compactButtons,
@@ -137,9 +140,11 @@ class MultimodalInputCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _TactileGlassButton(
+                child: TactileGlassButton(
                   icon: LucideIcons.locateFixed,
-                  label: isLocatingGps ? strings.gpsFetching : strings.attachGps,
+                  label: isLocatingGps
+                      ? strings.gpsFetching
+                      : strings.attachGps,
                   compact: compactButtons,
                   isLoading: isLocatingGps,
                   onTap: isLocatingGps ? null : onAttachGps,
@@ -184,85 +189,6 @@ class MultimodalInputCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _TactileGlassButton extends StatelessWidget {
-  const _TactileGlassButton({
-    required this.icon,
-    required this.label,
-    required this.compact,
-    this.isLoading = false,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool compact;
-  final bool isLoading;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
-    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-
-    final Widget leading = isLoading
-        ? (reduceMotion
-            ? Icon(LucideIcons.loader, size: 18, color: colors.primaryAccent)
-            : const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ))
-        : Icon(icon, size: 19, color: colors.primaryAccent);
-
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 52),
-        backgroundColor: colors.glassFill,
-        foregroundColor: colors.textPrimary,
-        side: BorderSide(color: colors.outline.withValues(alpha: 0.65)),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 6 : 12,
-          vertical: 10,
-        ),
-      ),
-      child: compact
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                leading,
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall,
-                ),
-              ],
-            )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                leading,
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelLarge,
-                  ),
-                ),
-              ],
-            ),
     );
   }
 }

@@ -18,8 +18,9 @@ class AppTheme {
     required AppColors colors,
     required String localeCode,
   }) {
-    final Brightness brightness =
-        colors.isDark ? Brightness.dark : Brightness.light;
+    final Brightness brightness = colors.isDark
+        ? Brightness.dark
+        : Brightness.light;
     final TextTheme textTheme = AppTypography.buildTextTheme(
       primaryInk: colors.textPrimary,
       secondaryInk: colors.textSecondary,

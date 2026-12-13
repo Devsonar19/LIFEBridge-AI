@@ -8,8 +8,9 @@ class InputSanitizer {
 
   /// Removes unsafe control characters (preserving newlines/tabs) and caps length.
   static String sanitizeText(String raw, {int maxLength = maxTextLength}) {
-    final String cleaned =
-        raw.replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '').trim();
+    final String cleaned = raw
+        .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
+        .trim();
     if (cleaned.length <= maxLength) {
       return cleaned;
     }

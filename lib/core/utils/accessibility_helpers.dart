@@ -19,9 +19,5 @@ Widget minTouchTarget({
     child: child,
   );
   if (semanticLabel == null) return constrained;
-  return Semantics(
-    label: semanticLabel,
-    button: isButton,
-    child: constrained,
-  );
+  return Semantics(label: semanticLabel, button: isButton, child: constrained);
 }

@@ -65,7 +65,9 @@ class TriageParser {
     return TriageResult(
       id: id,
       createdAt: now,
-      crisisCategory: CrisisCategory.fromKey(decoded['crisis_category'] as String?),
+      crisisCategory: CrisisCategory.fromKey(
+        decoded['crisis_category'] as String?,
+      ),
       urgencyLevel: UrgencyLevel.fromKey(decoded['urgency_level'] as String?),
       urgencyReason: _nonEmpty(
         decoded['urgency_reason'],
@@ -101,8 +103,9 @@ class TriageParser {
                   : 'Avoid entering unverified hazard zones alone.',
             ]
           : avoid,
-      missingInfoPrompts:
-          _stringList(decoded['missing_info_prompts']).take(3).toList(),
+      missingInfoPrompts: _stringList(
+        decoded['missing_info_prompts'],
+      ).take(3).toList(),
       resourceCategories: normalizedCategories,
       nearbyMapsQueries: _stringList(decoded['nearby_maps_queries']).isEmpty
           ? const <String>['nearest hospital', 'police station']
@@ -152,8 +155,9 @@ class TriageParser {
   }
 
   static String _generateIncidentId(DateTime dt) {
-    final String suffix =
-        (dt.millisecondsSinceEpoch % 100000).toString().padLeft(5, '0');
+    final String suffix = (dt.millisecondsSinceEpoch % 100000)
+        .toString()
+        .padLeft(5, '0');
     return 'LB-$suffix';
   }
 }

@@ -71,8 +71,9 @@ class OfflineEmergencyFallback extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       message,
-                      style:
-                          textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textMuted,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Wrap(
@@ -80,16 +81,16 @@ class OfflineEmergencyFallback extends StatelessWidget {
                       runSpacing: 10,
                       children: <Widget>[
                         ElevatedButton.icon(
-                          onPressed: () => context
-                              .read<TriageBloc>()
-                              .add(const TriageRetried()),
+                          onPressed: () => context.read<TriageBloc>().add(
+                            const TriageRetried(),
+                          ),
                           icon: const Icon(LucideIcons.refreshCw, size: 16),
                           label: Text(strings.retry),
                         ),
                         OutlinedButton.icon(
-                          onPressed: () => context
-                              .read<TriageBloc>()
-                              .add(const TriageReset()),
+                          onPressed: () => context.read<TriageBloc>().add(
+                            const TriageReset(),
+                          ),
                           icon: const Icon(LucideIcons.arrowLeft, size: 16),
                           label: Text(strings.backToIntake),
                         ),

@@ -15,10 +15,7 @@ class ThemeLocaleState extends Equatable {
   bool get isDark => themeMode == ThemeMode.dark;
   bool get isHindi => localeCode == 'hi';
 
-  ThemeLocaleState copyWith({
-    ThemeMode? themeMode,
-    String? localeCode,
-  }) {
+  ThemeLocaleState copyWith({ThemeMode? themeMode, String? localeCode}) {
     return ThemeLocaleState(
       themeMode: themeMode ?? this.themeMode,
       localeCode: localeCode ?? this.localeCode,
@@ -41,8 +38,8 @@ class ThemeLocaleCubit extends Cubit<ThemeLocaleState> {
 
   Future<void> loadSavedPreferences() async {
     try {
-      final SharedPreferences resolvedPrefs =
-          prefs ??= await SharedPreferences.getInstance();
+      final SharedPreferences resolvedPrefs = prefs ??=
+          await SharedPreferences.getInstance();
       final String? savedTheme = resolvedPrefs.getString(_themeKey);
       final String? savedLocale = resolvedPrefs.getString(_localeKey);
       emit(
@@ -57,12 +54,13 @@ class ThemeLocaleCubit extends Cubit<ThemeLocaleState> {
   }
 
   Future<void> toggleTheme() async {
-    final ThemeMode next =
-        state.themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    final ThemeMode next = state.themeMode == ThemeMode.light
+        ? ThemeMode.dark
+        : ThemeMode.light;
     emit(state.copyWith(themeMode: next));
     try {
-      final SharedPreferences resolvedPrefs =
-          prefs ??= await SharedPreferences.getInstance();
+      final SharedPreferences resolvedPrefs = prefs ??=
+          await SharedPreferences.getInstance();
       await resolvedPrefs.setString(
         _themeKey,
         next == ThemeMode.dark ? 'dark' : 'light',
@@ -74,8 +72,8 @@ class ThemeLocaleCubit extends Cubit<ThemeLocaleState> {
     final String normalized = localeCode == 'hi' ? 'hi' : 'en';
     emit(state.copyWith(localeCode: normalized));
     try {
-      final SharedPreferences resolvedPrefs =
-          prefs ??= await SharedPreferences.getInstance();
+      final SharedPreferences resolvedPrefs = prefs ??=
+          await SharedPreferences.getInstance();
       await resolvedPrefs.setString(_localeKey, normalized);
     } catch (_) {}
   }

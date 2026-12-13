@@ -23,8 +23,7 @@ class IncidentSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
-    final String timeStr =
-        DateFormat('dd MMM, HH:mm').format(result.createdAt);
+    final String timeStr = DateFormat('dd MMM, HH:mm').format(result.createdAt);
 
     return GlassCard(
       padding: const EdgeInsets.all(24),
@@ -151,10 +150,7 @@ class IncidentSummaryCard extends StatelessWidget {
                 ),
                 for (final String hazard
                     in result.extractedEntities.primaryHazards)
-                  _EntityChip(
-                    icon: LucideIcons.triangleAlert,
-                    label: hazard,
-                  ),
+                  _EntityChip(icon: LucideIcons.triangleAlert, label: hazard),
               ],
             ),
           ],
@@ -263,9 +259,9 @@ class _EntityChip extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textPrimary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.textPrimary),
             ),
           ),
         ],

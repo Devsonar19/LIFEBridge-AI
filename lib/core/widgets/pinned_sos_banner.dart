@@ -9,10 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Pinned translucent crimson glass SOS banner rendered for CRITICAL incidents.
 class PinnedSosBanner extends StatelessWidget {
-  const PinnedSosBanner({
-    super.key,
-    required this.strings,
-  });
+  const PinnedSosBanner({super.key, required this.strings});
 
   final AppStrings strings;
 

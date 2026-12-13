@@ -42,16 +42,21 @@ void main() {
       expect(result.isCritical, isTrue);
       expect(result.visualObservations, hasLength(2));
       expect(result.extractedEntities.locationText, 'Primary School Gate');
-      expect(result.resourceCategories, containsAll(<ResourceCategory>[
-        ResourceCategory.nationalEmergency,
-        ResourceCategory.disasterManagement,
-        ResourceCategory.childHelpline,
-      ]));
+      expect(
+        result.resourceCategories,
+        containsAll(<ResourceCategory>[
+          ResourceCategory.nationalEmergency,
+          ResourceCategory.disasterManagement,
+          ResourceCategory.childHelpline,
+        ]),
+      );
       expect(result.gpsCoordinates, '25.59410, 85.13760');
     });
 
-    test('strips markdown code fences and enforces empty visuals when no image', () {
-      const String fencedJson = '''
+    test(
+      'strips markdown code fences and enforces empty visuals when no image',
+      () {
+        const String fencedJson = '''
       ```json
       {
         "crisis_category": "UNKNOWN_TYPE",
@@ -64,19 +69,21 @@ void main() {
       ```
       ''';
 
-      final TriageResult result = parser.parse(
-        rawResponse: fencedJson,
-        languageCode: 'en',
-        hadImage: false,
-      );
+        final TriageResult result = parser.parse(
+          rawResponse: fencedJson,
+          languageCode: 'en',
+          hadImage: false,
+        );
 
-      expect(result.crisisCategory, CrisisCategory.other);
-      expect(result.urgencyLevel, UrgencyLevel.high);
-      expect(result.visualObservations, isEmpty);
-      expect(result.doNowSteps, isNotEmpty);
-      expect(result.resourceCategories,
-          const <ResourceCategory>[ResourceCategory.nationalEmergency]);
-    });
+        expect(result.crisisCategory, CrisisCategory.other);
+        expect(result.urgencyLevel, UrgencyLevel.high);
+        expect(result.visualObservations, isEmpty);
+        expect(result.doNowSteps, isNotEmpty);
+        expect(result.resourceCategories, const <ResourceCategory>[
+          ResourceCategory.nationalEmergency,
+        ]);
+      },
+    );
 
     test('throws TriageParseException on malformed JSON', () {
       expect(

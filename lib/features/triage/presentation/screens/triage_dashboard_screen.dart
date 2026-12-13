@@ -18,6 +18,8 @@ import 'package:lifebridge_ai/features/triage/presentation/widgets/action_plan_c
 import 'package:lifebridge_ai/features/triage/presentation/widgets/clarifier_chips_bar.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/dashboard_side_panel.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/incident_summary_card.dart';
+import 'package:lifebridge_ai/features/triage/presentation/widgets/loading_dashboard_card.dart';
+import 'package:lifebridge_ai/features/triage/presentation/widgets/mobile_dashboard_tab_strip.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/offline_emergency_fallback.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/verified_resources_card.dart';
 import 'package:lifebridge_ai/features/triage/presentation/widgets/visual_findings_card.dart';
@@ -25,13 +27,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Screen 2: Side-Panel Triage & Action Dashboard (zero page scrolling) + Offline Fallback.
 class TriageDashboardScreen extends StatelessWidget {
+  /// Creates the responsive triage dashboard screen.
   const TriageDashboardScreen({
     super.key,
     required this.strings,
     required this.localeCode,
   });
 
+  /// Active localized UI strings.
   final AppStrings strings;
+
+  /// Active locale code (`en` or `hi`).
   final String localeCode;
 
   @override
@@ -39,7 +45,7 @@ class TriageDashboardScreen extends StatelessWidget {
     return BlocBuilder<TriageBloc, TriageState>(
       builder: (BuildContext context, TriageState state) {
         if (state is TriageLoading) {
-          return _LoadingDashboard(
+          return LoadingDashboardCard(
             stageIndex: state.stageIndex,
             strings: strings,
           );
@@ -63,71 +69,6 @@ class TriageDashboardScreen extends StatelessWidget {
         }
         return const SizedBox.shrink();
       },
-    );
-  }
-}
-
-class _LoadingDashboard extends StatelessWidget {
-  const _LoadingDashboard({
-    required this.stageIndex,
-    required this.strings,
-  });
-
-  final int stageIndex;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final String status = switch (stageIndex) {
-      0 => strings.analyzingStep1,
-      1 => strings.analyzingStep2,
-      _ => strings.analyzingStep3,
-    };
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: GlassCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (reduceMotion)
-                  Icon(
-                    LucideIcons.hourglass,
-                    size: 28,
-                    color: colors.primaryAccent,
-                    semanticLabel: strings.loadingProgressLabel,
-                  )
-                else
-                  CircularProgressIndicator(
-                    color: colors.primaryAccent,
-                    semanticsLabel: strings.loadingProgressLabel,
-                  ),
-                const SizedBox(height: 18),
-                Semantics(
-                  liveRegion: true,
-                  container: true,
-                  child: Text(
-                    status,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  strings.safetyFooter,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -158,13 +99,18 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
     final TriageResult result = widget.result;
     final AppStrings strings = widget.strings;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final Duration anim =
-        effectiveAnimationDuration(context, const Duration(milliseconds: 180));
+    final Duration anim = effectiveAnimationDuration(
+      context,
+      const Duration(milliseconds: 180),
+    );
 
     Widget wrapMotion(Widget child, {bool slide = false}) {
       if (reduceMotion) return child;
       return slide
-          ? child.animate().fadeIn(duration: anim).slideY(begin: 0.03, duration: anim)
+          ? child
+                .animate()
+                .fadeIn(duration: anim)
+                .slideY(begin: 0.03, duration: anim)
           : child.animate().fadeIn(duration: anim);
     }
 
@@ -267,8 +213,9 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
                     if (constraints.maxWidth >= 640) {
-                      final double panelWidth =
-                          constraints.maxWidth >= 980 ? 312 : 244;
+                      final double panelWidth = constraints.maxWidth >= 980
+                          ? 312
+                          : 244;
                       return FocusTraversalGroup(
                         policy: OrderedTraversalPolicy(),
                         child: Row(
@@ -317,8 +264,9 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
-                              boxShadow:
-                                  GlassDecoration.primaryButtonShadows(colors),
+                              boxShadow: GlassDecoration.primaryButtonShadows(
+                                colors,
+                              ),
                             ),
                             child: ElevatedButton.icon(
                               onPressed: () => SitRepSheet.show(

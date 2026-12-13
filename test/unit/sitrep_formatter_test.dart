@@ -49,26 +49,37 @@ void main() {
   }
 
   group('SitRepFormatter', () {
-    test('formats English SitRep with checklist state and unverified disclaimer', () {
-      final String report =
-          SitRepFormatter.formatText(buildSample(languageCode: 'en'));
+    test(
+      'formats English SitRep with checklist state and unverified disclaimer',
+      () {
+        final String report = SitRepFormatter.formatText(
+          buildSample(languageCode: 'en'),
+        );
 
-      expect(report, contains('LIFEBridge AI Situation Report (SitRep)'));
-      expect(report, contains('Incident ID: LB-10421'));
-      expect(report, contains('[x] Move to upper floor'));
-      expect(report, contains('[ ] Dial 112'));
-      expect(report, contains('AI Visual Observations (Unverified)'));
-      expect(report, contains('National Emergency Response (ERSS): 112'));
-      expect(report, contains('Disclaimer: AI-assisted triage (Unverified)'));
-    });
+        expect(report, contains('LIFEBridge AI Situation Report (SitRep)'));
+        expect(report, contains('Incident ID: LB-10421'));
+        expect(report, contains('[x] Move to upper floor'));
+        expect(report, contains('[ ] Dial 112'));
+        expect(report, contains('AI Visual Observations (Unverified)'));
+        expect(report, contains('National Emergency Response (ERSS): 112'));
+        expect(report, contains('Disclaimer: AI-assisted triage (Unverified)'));
+      },
+    );
 
-    test('formats Hindi SitRep cleanly with Devanagari headings and disclaimer', () {
-      final String report =
-          SitRepFormatter.formatText(buildSample(languageCode: 'hi'));
+    test(
+      'formats Hindi SitRep cleanly with Devanagari headings and disclaimer',
+      () {
+        final String report = SitRepFormatter.formatText(
+          buildSample(languageCode: 'hi'),
+        );
 
-      expect(report, contains('LIFEBridge AI स्थिति रिपोर्ट (SitRep)'));
-      expect(report, contains('AI दृश्य अवलोकन (असत्यापित)'));
-      expect(report, contains('अस्वीकरण: AI-सहायता प्राप्त ट्राइएज (असत्यापित)'));
-    });
+        expect(report, contains('LIFEBridge AI स्थिति रिपोर्ट (SitRep)'));
+        expect(report, contains('AI दृश्य अवलोकन (असत्यापित)'));
+        expect(
+          report,
+          contains('अस्वीकरण: AI-सहायता प्राप्त ट्राइएज (असत्यापित)'),
+        );
+      },
+    );
   });
 }

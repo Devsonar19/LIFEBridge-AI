@@ -73,9 +73,9 @@ class UrgencyBadge extends StatelessWidget {
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: textColor,
-                    letterSpacing: 0.6,
-                  ),
+                color: textColor,
+                letterSpacing: 0.6,
+              ),
             ),
           ],
         ),

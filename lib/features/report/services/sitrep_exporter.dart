@@ -11,5 +11,6 @@ class PdfSitRepExporter implements SitRepExporter {
   const PdfSitRepExporter();
 
   @override
-  Future<void> export(TriageResult result) => PdfExportService.exportSitRep(result);
+  Future<void> export(TriageResult result) =>
+      PdfExportService.exportSitRep(result);
 }

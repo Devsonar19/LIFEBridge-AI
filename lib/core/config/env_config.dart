@@ -13,7 +13,9 @@ class EnvConfig {
 
   /// Optional proxy endpoint (`--dart-define=GEMINI_PROXY_URL=...`) for
   /// server-side key injection in production web deployments.
-  static const String geminiProxyUrl = String.fromEnvironment('GEMINI_PROXY_URL');
+  static const String geminiProxyUrl = String.fromEnvironment(
+    'GEMINI_PROXY_URL',
+  );
 
   /// Whether a non-empty Gemini API key or proxy endpoint is configured.
   static bool get hasApiKey =>

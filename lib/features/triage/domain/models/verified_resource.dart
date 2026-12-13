@@ -77,29 +77,29 @@ class VerifiedResource extends Equatable {
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'service_name_en': serviceNameEn,
-        'service_name_hi': serviceNameHi,
-        'phone_number': phoneNumber,
-        if (secondaryNumber != null) 'secondary_number': secondaryNumber,
-        'category_en': categoryEn,
-        'category_hi': categoryHi,
-        'description_en': descriptionEn,
-        'description_hi': descriptionHi,
-        'is_primary_sos': isPrimarySos,
-      };
+    'id': id,
+    'service_name_en': serviceNameEn,
+    'service_name_hi': serviceNameHi,
+    'phone_number': phoneNumber,
+    if (secondaryNumber != null) 'secondary_number': secondaryNumber,
+    'category_en': categoryEn,
+    'category_hi': categoryHi,
+    'description_en': descriptionEn,
+    'description_hi': descriptionHi,
+    'is_primary_sos': isPrimarySos,
+  };
 
   @override
   List<Object?> get props => <Object?>[
-        id,
-        serviceNameEn,
-        serviceNameHi,
-        phoneNumber,
-        secondaryNumber,
-        categoryEn,
-        categoryHi,
-        descriptionEn,
-        descriptionHi,
-        isPrimarySos,
-      ];
+    id,
+    serviceNameEn,
+    serviceNameHi,
+    phoneNumber,
+    secondaryNumber,
+    categoryEn,
+    categoryHi,
+    descriptionEn,
+    descriptionHi,
+    isPrimarySos,
+  ];
 }

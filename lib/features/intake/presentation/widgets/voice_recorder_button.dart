@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/utils/wav_encoder.dart';
+import 'package:lifebridge_ai/core/widgets/tactile_glass_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:record/record.dart';
 
@@ -80,9 +81,7 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
       );
 
       _recorder = recorder;
-      _streamSub = stream.listen((Uint8List chunk) {
-        _pcmBuffer.add(chunk);
-      });
+      _streamSub = stream.listen(_pcmBuffer.add);
 
       _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
         if (!mounted) return;
@@ -134,67 +133,32 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
-    final TextTheme textTheme = Theme.of(context).textTheme;
     final String label = _isRecording
         ? '${widget.strings.stopVoice} (${_elapsedSeconds}s)'
         : widget.strings.recordVoice;
     final IconData icon = _isRecording ? LucideIcons.square : LucideIcons.mic;
-    final Color fgColor =
-        _isRecording ? colors.onCriticalContainer : colors.textPrimary;
-    final Color iconColor =
-        _isRecording ? colors.onCriticalContainer : colors.primaryAccent;
+    final Color fgColor = _isRecording
+        ? colors.onCriticalContainer
+        : colors.textPrimary;
+    final Color iconColor = _isRecording
+        ? colors.onCriticalContainer
+        : colors.primaryAccent;
 
     return Semantics(
       liveRegion: _isRecording,
-      child: OutlinedButton(
-        onPressed: _toggleRecording,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 52),
-          backgroundColor:
-              _isRecording ? colors.criticalContainer : colors.glassFill,
-          foregroundColor: fgColor,
-          side: BorderSide(
-            color: _isRecording
-                ? colors.criticalDeep
-                : colors.outline.withValues(alpha: 0.65),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: widget.compact ? 6 : 12,
-            vertical: 10,
-          ),
-        ),
-        child: widget.compact
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(icon, size: 19, color: iconColor),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(color: fgColor),
-                  ),
-                ],
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(icon, size: 19, color: iconColor),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelLarge?.copyWith(color: fgColor),
-                    ),
-                  ),
-                ],
-              ),
+      child: TactileGlassButton(
+        icon: icon,
+        label: label,
+        compact: widget.compact,
+        backgroundColor: _isRecording
+            ? colors.criticalContainer
+            : colors.glassFill,
+        foregroundColor: fgColor,
+        iconColor: iconColor,
+        borderColor: _isRecording
+            ? colors.criticalDeep
+            : colors.outline.withValues(alpha: 0.65),
+        onTap: _toggleRecording,
       ),
     );
   }

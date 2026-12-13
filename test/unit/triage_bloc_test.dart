@@ -71,10 +71,12 @@ void main() {
     blocTest<TriageBloc, TriageState>(
       'emits loading stages then TriageLoaded with verified resources on success',
       build: () {
-        when(() => mockService.analyzeCrisis(any()))
-            .thenAnswer((_) async => sampleResult);
-        when(() => mockRepo.resolveResources(any()))
-            .thenAnswer((_) async => const <VerifiedResource>[sos112]);
+        when(
+          () => mockService.analyzeCrisis(any()),
+        ).thenAnswer((_) async => sampleResult);
+        when(
+          () => mockRepo.resolveResources(any()),
+        ).thenAnswer((_) async => const <VerifiedResource>[sos112]);
         return TriageBloc(
           triageService: mockService,
           resourceRepository: mockRepo,
@@ -97,10 +99,12 @@ void main() {
     blocTest<TriageBloc, TriageState>(
       'emits TriageError with offline emergency fallback resources on API failure',
       build: () {
-        when(() => mockService.analyzeCrisis(any()))
-            .thenThrow(const GeminiTriageException('Network down'));
-        when(() => mockRepo.getOfflineEmergencyDefaults())
-            .thenAnswer((_) async => const <VerifiedResource>[sos112]);
+        when(
+          () => mockService.analyzeCrisis(any()),
+        ).thenThrow(const GeminiTriageException('Network down'));
+        when(
+          () => mockRepo.getOfflineEmergencyDefaults(),
+        ).thenAnswer((_) async => const <VerifiedResource>[sos112]);
         return TriageBloc(
           triageService: mockService,
           resourceRepository: mockRepo,
@@ -122,10 +126,12 @@ void main() {
     blocTest<TriageBloc, TriageState>(
       'toggles Do Now checklist index and appends clarification context on submit',
       build: () {
-        when(() => mockService.analyzeCrisis(any()))
-            .thenAnswer((_) async => sampleResult);
-        when(() => mockRepo.resolveResources(any()))
-            .thenAnswer((_) async => const <VerifiedResource>[sos112]);
+        when(
+          () => mockService.analyzeCrisis(any()),
+        ).thenAnswer((_) async => sampleResult);
+        when(
+          () => mockRepo.resolveResources(any()),
+        ).thenAnswer((_) async => const <VerifiedResource>[sos112]);
         return TriageBloc(
           triageService: mockService,
           resourceRepository: mockRepo,
@@ -138,15 +144,17 @@ void main() {
         bloc.add(const TriageClarificationSubmitted('Both are conscious'));
       },
       verify: (TriageBloc bloc) {
-        verify(() => mockService.analyzeCrisis(
-              any(
-                that: isA<CrisisInput>().having(
-                  (CrisisInput i) => i.clarifications,
-                  'clarifications',
-                  contains('Both are conscious'),
-                ),
+        verify(
+          () => mockService.analyzeCrisis(
+            any(
+              that: isA<CrisisInput>().having(
+                (CrisisInput i) => i.clarifications,
+                'clarifications',
+                contains('Both are conscious'),
               ),
-            )).called(1);
+            ),
+          ),
+        ).called(1);
       },
     );
   });

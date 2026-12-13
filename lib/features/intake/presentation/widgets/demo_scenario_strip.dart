@@ -41,9 +41,7 @@ class DemoScenarioStrip extends StatelessWidget {
             ),
             Text(
               strings.demoStripHint,
-              style: textTheme.bodySmall?.copyWith(
-                color: colors.textMuted,
-              ),
+              style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
             ),
           ],
         ),
@@ -60,8 +58,9 @@ class DemoScenarioStrip extends StatelessWidget {
                         (DemoScenario scenario) => Expanded(
                           child: Padding(
                             padding: EdgeInsets.only(
-                              right:
-                                  scenario == DemoScenarios.all.last ? 0 : 16,
+                              right: scenario == DemoScenarios.all.last
+                                  ? 0
+                                  : 16,
                             ),
                             child: _ScenarioCard(
                               scenario: scenario,
@@ -131,7 +130,6 @@ class _ScenarioCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$title: $subtitle',
-      excludeSemantics: true,
       child: GlassCard(
         padding: EdgeInsets.zero,
         borderRadius: 20,
@@ -139,49 +137,48 @@ class _ScenarioCard extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: iconBg,
-                        borderRadius: BorderRadius.circular(10),
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: <Widget>[
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: iconBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(scenario.icon, size: 19, color: iconFg),
                       ),
-                      child: Icon(scenario.icon, size: 19, color: iconFg),
-                    ),
-                    Icon(
-                      LucideIcons.arrowRight,
-                      size: 18,
-                      color: colors.textMuted,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: textTheme.bodySmall?.copyWith(
+                      Icon(
+                        LucideIcons.arrowRight,
+                        size: 18,
                         color: colors.textMuted,
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(title, style: textTheme.titleMedium),
+                      const SizedBox(height: 3),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

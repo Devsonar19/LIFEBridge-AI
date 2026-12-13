@@ -14,7 +14,8 @@ class PdfExportService {
     try {
       final pw.Font regular = await PdfGoogleFonts.interRegular();
       final pw.Font bold = await PdfGoogleFonts.interBold();
-      final pw.Font devanagari = await PdfGoogleFonts.notoSansDevanagariRegular();
+      final pw.Font devanagari =
+          await PdfGoogleFonts.notoSansDevanagariRegular();
       final pw.Font devanagariBold =
           await PdfGoogleFonts.notoSansDevanagariBold();
       theme = pw.ThemeData.withFont(
@@ -27,8 +28,9 @@ class PdfExportService {
     }
 
     final pw.Document doc = pw.Document(theme: theme);
-    final String timestamp =
-        DateFormat('dd MMM yyyy, HH:mm').format(result.createdAt);
+    final String timestamp = DateFormat(
+      'dd MMM yyyy, HH:mm',
+    ).format(result.createdAt);
     final bool hasUnicodeFont = theme != null;
 
     String safe(String text) {
@@ -69,7 +71,10 @@ class PdfExportService {
           pw.SizedBox(height: 14),
           pw.Text(
             safe(result.title),
-            style: const pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold),
+            style: const pw.TextStyle(
+              fontSize: 15,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
           pw.SizedBox(height: 6),
           pw.Text(

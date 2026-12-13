@@ -63,14 +63,14 @@ class CrisisInput extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-        text,
-        imageBytes?.length,
-        imageMimeType,
-        audioBytes?.length,
-        audioMimeType,
-        latitude,
-        longitude,
-        languageCode,
-        clarifications,
-      ];
+    text,
+    imageBytes?.length,
+    imageMimeType,
+    audioBytes?.length,
+    audioMimeType,
+    latitude,
+    longitude,
+    languageCode,
+    clarifications,
+  ];
 }

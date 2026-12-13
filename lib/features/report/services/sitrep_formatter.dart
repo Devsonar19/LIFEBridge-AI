@@ -9,8 +9,9 @@ class SitRepFormatter {
   static String formatText(TriageResult result, {String? localeOverride}) {
     final String activeLocale = localeOverride ?? result.languageCode;
     final bool isHindi = activeLocale == 'hi';
-    final String timestamp =
-        DateFormat('dd MMM yyyy, HH:mm').format(result.createdAt);
+    final String timestamp = DateFormat(
+      'dd MMM yyyy, HH:mm',
+    ).format(result.createdAt);
 
     final StringBuffer sb = StringBuffer();
     sb.writeln(

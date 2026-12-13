@@ -1,15 +1,12 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/utils/accessibility_helpers.dart';
-import 'package:lifebridge_ai/core/utils/image_compressor.dart';
 import 'package:lifebridge_ai/features/intake/data/demo_scenarios.dart';
+import 'package:lifebridge_ai/features/intake/data/media_intake_helper.dart';
 import 'package:lifebridge_ai/features/intake/presentation/widgets/demo_scenario_strip.dart';
 import 'package:lifebridge_ai/features/intake/presentation/widgets/multimodal_input_card.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_bloc.dart';
@@ -18,13 +15,17 @@ import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
 
 /// Screen 1: Zero-login multimodal crisis intake matching the Stitch Design System.
 class IntakeScreen extends StatefulWidget {
+  /// Creates the multimodal intake screen.
   const IntakeScreen({
     super.key,
     required this.strings,
     required this.localeCode,
   });
 
+  /// Active localized UI strings.
   final AppStrings strings;
+
+  /// Active locale code (`en` or `hi`).
   final String localeCode;
 
   @override
@@ -33,7 +34,7 @@ class IntakeScreen extends StatefulWidget {
 
 class _IntakeScreenState extends State<IntakeScreen> {
   final TextEditingController _textController = TextEditingController();
-  final ImagePicker _imagePicker = ImagePicker();
+  final MediaIntakeHelper _mediaHelper = MediaIntakeHelper();
 
   Uint8List? _imageBytes;
   String? _imageMimeType;
@@ -51,112 +52,51 @@ class _IntakeScreenState extends State<IntakeScreen> {
   }
 
   Future<void> _pickImage() async {
-    try {
-      final XFile? file = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-      );
-      if (file == null) return;
-      final Uint8List raw = await file.readAsBytes();
-      final Uint8List compressed = ImageCompressor.compressToJpeg(raw);
-      if (!mounted) return;
-      setState(() {
-        _imageBytes = compressed;
-        _imageMimeType = 'image/jpeg';
-      });
-    } catch (_) {
-      _showNotice(
-        widget.strings.isHindi
-            ? 'फ़ोटो लोड नहीं हो सकी। कृपया दूसरी छवि चुनें।'
-            : 'Could not read image. Please try another photo.',
-      );
+    final PickedMediaResult? result = await _mediaHelper.pickAndCompressImage(
+      widget.strings,
+    );
+    if (!mounted || result == null) return;
+    if (result.errorMessage != null) {
+      _showNotice(result.errorMessage!);
+      return;
     }
+    setState(() {
+      _imageBytes = result.bytes;
+      _imageMimeType = result.mimeType;
+    });
   }
 
   Future<void> _pickAudioFile() async {
-    try {
-      final PlatformFile? file = await FilePicker.pickFile(
-        type: FileType.audio,
-      );
-      if (file == null) return;
-      final Uint8List bytes = await file.readAsBytes();
-      if (bytes.isEmpty) return;
-      if (bytes.lengthInBytes > 4 * 1024 * 1024) {
-        _showNotice(
-          widget.strings.isHindi
-              ? 'ऑडियो फ़ाइल 4 MB से छोटी होनी चाहिए।'
-              : 'Audio file must be under 4 MB.',
-        );
-        return;
-      }
-      final String ext = (file.extension ?? 'mp3').toLowerCase();
-      final String mime = switch (ext) {
-        'wav' => 'audio/wav',
-        'm4a' || 'mp4' => 'audio/mp4',
-        'ogg' => 'audio/ogg',
-        'webm' => 'audio/webm',
-        _ => 'audio/mpeg',
-      };
-      if (!mounted) return;
-      setState(() {
-        _audioBytes = bytes;
-        _audioMimeType = mime;
-        _audioDurationSeconds = null;
-      });
-    } catch (_) {
-      _showNotice(
-        widget.strings.isHindi
-            ? 'ऑडियो फ़ाइल नहीं चुनी जा सकी।'
-            : 'Unable to read selected audio file.',
-      );
+    final PickedMediaResult? result = await _mediaHelper.pickAudioFile(
+      widget.strings,
+    );
+    if (!mounted || result == null) return;
+    if (result.errorMessage != null) {
+      _showNotice(result.errorMessage!);
+      return;
     }
+    setState(() {
+      _audioBytes = result.bytes;
+      _audioMimeType = result.mimeType;
+      _audioDurationSeconds = null;
+    });
   }
 
   Future<void> _attachGps() async {
     setState(() => _isLocating = true);
-    try {
-      final bool enabled = await Geolocator.isLocationServiceEnabled();
-      if (!enabled) {
-        _showNotice(
-          widget.strings.isHindi
-              ? 'लोकेशन सेवा बंद है। आप टेक्स्ट में स्थान लिख सकते हैं।'
-              : 'Location service is off. You can type your landmark instead.',
-        );
-        return;
+    final GpsCaptureResult result = await _mediaHelper.captureCurrentLocation(
+      widget.strings,
+    );
+    if (!mounted) return;
+    setState(() {
+      _isLocating = false;
+      if (result.latitude != null && result.longitude != null) {
+        _latitude = result.latitude;
+        _longitude = result.longitude;
       }
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        _showNotice(
-          widget.strings.isHindi
-              ? 'लोकेशन अनुमति अस्वीकृत — कृपया स्थान का नाम लिखें।'
-              : 'Location permission denied — type your street or landmark.',
-        );
-        return;
-      }
-      final Position pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 8),
-        ),
-      );
-      if (!mounted) return;
-      setState(() {
-        _latitude = pos.latitude;
-        _longitude = pos.longitude;
-      });
-    } catch (_) {
-      _showNotice(
-        widget.strings.isHindi
-            ? 'GPS प्राप्त नहीं हो सका। टेक्स्ट में लैंडमार्क लिखें।'
-            : 'Could not capture GPS. Please mention your landmark in text.',
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLocating = false);
-      }
+    });
+    if (result.errorMessage != null) {
+      _showNotice(result.errorMessage!);
     }
   }
 
@@ -208,9 +148,9 @@ class _IntakeScreenState extends State<IntakeScreen> {
 
   void _showNotice(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -222,8 +162,10 @@ class _IntakeScreenState extends State<IntakeScreen> {
         ? '${_latitude!.toStringAsFixed(4)}°, ${_longitude!.toStringAsFixed(4)}°'
         : null;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final Duration animDuration =
-        effectiveAnimationDuration(context, const Duration(milliseconds: 220));
+    final Duration animDuration = effectiveAnimationDuration(
+      context,
+      const Duration(milliseconds: 220),
+    );
 
     final Widget heading = Semantics(
       header: true,
@@ -274,12 +216,7 @@ class _IntakeScreenState extends State<IntakeScreen> {
     );
 
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        isMobile ? 14 : 36,
-        20,
-        36,
-      ),
+      padding: EdgeInsets.fromLTRB(20, isMobile ? 14 : 36, 20, 36),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 896),

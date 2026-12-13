@@ -89,7 +89,10 @@ void main() {
       // Initial Overview tab + Side Panel quick SOS & Share CTA
       expect(find.byType(PinnedSosBanner), findsOneWidget);
       expect(find.text('Call 112 — National Emergency'), findsOneWidget);
-      expect(find.text('AI-Assisted Triage — Verify with Authorities'), findsOneWidget);
+      expect(
+        find.text('AI-Assisted Triage — Verify with Authorities'),
+        findsOneWidget,
+      );
       expect(find.text('AI Visual Findings'), findsOneWidget);
       expect(find.text('Verified'), findsOneWidget);
       expect(find.text('Share Situation Report'), findsOneWidget);
@@ -122,12 +125,13 @@ void main() {
     (WidgetTester tester) async {
       await tester.pumpWidget(
         BlocProvider<TriageBloc>(
-          create: (_) => TriageBloc(
-            triageService: GeminiTriageService(apiKey: ''),
-            resourceRepository: VerifiedResourceRepository(),
-          )..add(const TriageSubmitted(
-              CrisisInput(text: 'Need emergency help'),
-            )),
+          create: (_) =>
+              TriageBloc(
+                triageService: GeminiTriageService(apiKey: ''),
+                resourceRepository: VerifiedResourceRepository(),
+              )..add(
+                const TriageSubmitted(CrisisInput(text: 'Need emergency help')),
+              ),
           child: MaterialApp(
             theme: AppTheme.light(),
             home: Scaffold(

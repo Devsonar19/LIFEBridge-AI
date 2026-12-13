@@ -80,12 +80,16 @@ class HistoryDrawer extends StatelessWidget {
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (BuildContext context, int index) {
                         final TriageResult item = state.items[index];
-                        final String dateStr = DateFormat('dd MMM, HH:mm')
-                            .format(item.createdAt);
-                        final Color dotColor =
-                            _urgencyColor(colors, item.urgencyLevel);
-                        final String urgencyText =
-                            strings.urgencyLabel(item.urgencyLevel.key);
+                        final String dateStr = DateFormat(
+                          'dd MMM, HH:mm',
+                        ).format(item.createdAt);
+                        final Color dotColor = _urgencyColor(
+                          colors,
+                          item.urgencyLevel,
+                        );
+                        final String urgencyText = strings.urgencyLabel(
+                          item.urgencyLevel.key,
+                        );
 
                         return GlassCard(
                           padding: EdgeInsets.zero,
@@ -98,7 +102,6 @@ class HistoryDrawer extends StatelessWidget {
                                   button: true,
                                   label:
                                       '${item.title}, $urgencyText, ${item.id}',
-                                  excludeSemantics: true,
                                   child: InkWell(
                                     borderRadius: const BorderRadius.horizontal(
                                       left: Radius.circular(14),
@@ -107,52 +110,56 @@ class HistoryDrawer extends StatelessWidget {
                                       Navigator.of(context).pop();
                                       onSelectIncident(item);
                                     },
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(
-                                        minHeight: 56,
-                                      ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          12,
-                                          10,
-                                          4,
-                                          10,
+                                    child: ExcludeSemantics(
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          minHeight: 56,
                                         ),
-                                        child: Row(
-                                          children: <Widget>[
-                                            Container(
-                                              width: 10,
-                                              height: 10,
-                                              decoration: BoxDecoration(
-                                                color: dotColor,
-                                                shape: BoxShape.circle,
+                                        child: Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            12,
+                                            10,
+                                            4,
+                                            10,
+                                          ),
+                                          child: Row(
+                                            children: <Widget>[
+                                              Container(
+                                                width: 10,
+                                                height: 10,
+                                                decoration: BoxDecoration(
+                                                  color: dotColor,
+                                                  shape: BoxShape.circle,
+                                                ),
                                               ),
-                                            ),
-                                            const SizedBox(width: 10),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: <Widget>[
-                                                  Text(
-                                                    item.title,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: textTheme.labelLarge,
-                                                  ),
-                                                  const SizedBox(height: 2),
-                                                  Text(
-                                                    '$urgencyText • $dateStr',
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                    style: textTheme.bodySmall,
-                                                  ),
-                                                ],
+                                              const SizedBox(width: 10),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: <Widget>[
+                                                    Text(
+                                                      item.title,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style:
+                                                          textTheme.labelLarge,
+                                                    ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      '$urgencyText • $dateStr',
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style:
+                                                          textTheme.bodySmall,
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -163,7 +170,9 @@ class HistoryDrawer extends StatelessWidget {
                                 onPressed: () => context
                                     .read<HistoryCubit>()
                                     .deleteIncident(item.id),
-                                tooltip: strings.deleteIncidentLabel(item.title),
+                                tooltip: strings.deleteIncidentLabel(
+                                  item.title,
+                                ),
                                 constraints: const BoxConstraints(
                                   minWidth: 48,
                                   minHeight: 48,

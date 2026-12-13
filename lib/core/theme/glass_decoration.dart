@@ -17,11 +17,7 @@ class GlassDecoration {
       ];
     }
     return const <BoxShadow>[
-      BoxShadow(
-        color: Color(0x0A0F172A),
-        blurRadius: 6,
-        offset: Offset(0, 2),
-      ),
+      BoxShadow(color: Color(0x0A0F172A), blurRadius: 6, offset: Offset(0, 2)),
       BoxShadow(
         color: Color(0x140F172A),
         blurRadius: 40,
@@ -34,7 +30,9 @@ class GlassDecoration {
   static List<BoxShadow> primaryButtonShadows(AppColors colors) {
     return <BoxShadow>[
       BoxShadow(
-        color: colors.primaryAccent.withValues(alpha: colors.isDark ? 0.30 : 0.35),
+        color: colors.primaryAccent.withValues(
+          alpha: colors.isDark ? 0.30 : 0.35,
+        ),
         blurRadius: 25,
         spreadRadius: -5,
         offset: const Offset(0, 10),
@@ -72,12 +70,10 @@ class GlassDecoration {
     Color? borderColor,
   }) {
     return BoxDecoration(
-      color: tintColor ?? (elevated ? colors.glassFillElevated : colors.glassFill),
+      color:
+          tintColor ?? (elevated ? colors.glassFillElevated : colors.glassFill),
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(
-        color: borderColor ?? colors.glassBorder,
-        width: 1,
-      ),
+      border: Border.all(color: borderColor ?? colors.glassBorder, width: 1),
     );
   }
 }

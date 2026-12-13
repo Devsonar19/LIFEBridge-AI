@@ -6,8 +6,8 @@ class AppTypography {
   AppTypography._();
 
   static List<String> get _devanagariFallback => <String>[
-        GoogleFonts.notoSansDevanagari().fontFamily ?? 'Noto Sans Devanagari',
-      ];
+    GoogleFonts.notoSansDevanagari().fontFamily ?? 'Noto Sans Devanagari',
+  ];
 
   static TextTheme buildTextTheme({
     required Color primaryInk,
@@ -17,8 +17,9 @@ class AppTypography {
     final bool isHindi = localeCode == 'hi';
     final TextStyle base = isHindi
         ? GoogleFonts.notoSansDevanagari(color: primaryInk)
-        : GoogleFonts.inter(color: primaryInk)
-            .copyWith(fontFamilyFallback: _devanagariFallback);
+        : GoogleFonts.inter(
+            color: primaryInk,
+          ).copyWith(fontFamilyFallback: _devanagariFallback);
 
     return TextTheme(
       displaySmall: base.copyWith(

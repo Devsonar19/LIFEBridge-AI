@@ -33,8 +33,9 @@ class AppStrings {
 
   String get demoStripTitle =>
       isHindi ? 'डेमो परिदृश्य आज़माएं' : 'Try a Demo Scenario';
-  String get demoStripHint =>
-      isHindi ? 'सैंपल रिपोर्ट लोड करने के लिए चुनें' : 'Click a scenario to load sample report';
+  String get demoStripHint => isHindi
+      ? 'सैंपल रिपोर्ट लोड करने के लिए चुनें'
+      : 'Click a scenario to load sample report';
 
   String get safetyFooter => isHindi
       ? 'AI केवल सहायता करता है। जानलेवा आपातकाल में तुरंत 112 पर कॉल करें।'
@@ -74,9 +75,8 @@ class AppStrings {
   String get visualFindingsCaption => isHindi
       ? 'असत्यापित — अपलोड की गई छवि से पहचाना गया'
       : 'Unverified — detected from uploaded image';
-  String hazardsCount(int count) => isHindi
-      ? '$count खतरे'
-      : '$count ${count == 1 ? 'Hazard' : 'Hazards'}';
+  String hazardsCount(int count) =>
+      isHindi ? '$count खतरे' : '$count ${count == 1 ? 'Hazard' : 'Hazards'}';
 
   String get actionPlanTitle =>
       isHindi ? 'तत्काल कार्य योजना' : 'Immediate Action Plan';
@@ -103,13 +103,13 @@ class AppStrings {
   String get backToIntakeTooltip =>
       isHindi ? 'संकट इनपुट पर वापस जाएं' : 'Back to Crisis Intake';
 
-  String get navOverview =>
-      isHindi ? 'सारांश और दृश्य' : 'Overview & Visuals';
+  String get navOverview => isHindi ? 'सारांश और दृश्य' : 'Overview & Visuals';
   String get navActionPlan => isHindi ? 'कार्य योजना' : 'Action Plan';
   String get navHelplines =>
       isHindi ? 'सत्यापित हेल्पलाइन' : 'Verified Helplines';
   String get navSitRep => isHindi ? 'स्थिति रिपोर्ट' : 'Situation Report';
-  String get quickSosLabel => isHindi ? 'त्वरित आपातकालीन कॉल' : 'Quick Emergency Dial';
+  String get quickSosLabel =>
+      isHindi ? 'त्वरित आपातकालीन कॉल' : 'Quick Emergency Dial';
 
   // Bilingual Accessibility / Semantics strings
   String get homeButtonLabel => isHindi
@@ -118,19 +118,18 @@ class AppStrings {
   String get switchToLightLabel => isHindi
       ? 'साफ़ सफ़ेद लाइट थीम पर जाएं'
       : 'Switch to Clean White light theme';
-  String get switchToDarkLabel => isHindi
-      ? 'डीप डार्क थीम पर जाएं'
-      : 'Switch to Deep Dark theme';
+  String get switchToDarkLabel =>
+      isHindi ? 'डीप डार्क थीम पर जाएं' : 'Switch to Deep Dark theme';
   String get lightModeTooltip => isHindi ? 'लाइट मोड' : 'Light mode';
   String get darkModeTooltip => isHindi ? 'डार्क मोड' : 'Dark mode';
-  String get switchLanguageLabel => isHindi
-      ? 'भाषा अंग्रेज़ी में बदलें'
-      : 'Switch language to Hindi';
+  String get switchLanguageLabel =>
+      isHindi ? 'भाषा अंग्रेज़ी में बदलें' : 'Switch language to Hindi';
   String urgencySemantic(String label) =>
       isHindi ? 'तात्कालिकता स्तर: $label' : 'Urgency level: $label';
   String deleteIncidentLabel(String title) =>
       isHindi ? '$title हटाएं' : 'Delete $title';
-  String get removeImageLabel => isHindi ? 'फ़ोटो हटाएं' : 'Remove uploaded photo';
+  String get removeImageLabel =>
+      isHindi ? 'फ़ोटो हटाएं' : 'Remove uploaded photo';
   String removeAttachmentLabel(String item) =>
       isHindi ? '$item हटाएं' : 'Remove $item';
   String get uploadedPhotoSemantic =>
@@ -139,8 +138,9 @@ class AppStrings {
       isHindi ? 'स्थिति रिपोर्ट बंद करें' : 'Close Situation Report';
   String findOnMapsLabel(String query) =>
       isHindi ? 'Google Maps पर $query खोजें' : 'Find $query on Google Maps';
-  String get loadingProgressLabel =>
-      isHindi ? 'आपातकालीन विश्लेषण प्रगति पर है' : 'Emergency triage analysis in progress';
+  String get loadingProgressLabel => isHindi
+      ? 'आपातकालीन विश्लेषण प्रगति पर है'
+      : 'Emergency triage analysis in progress';
 
   String get sitRepTitle =>
       isHindi ? 'स्थिति रिपोर्ट (SitRep)' : 'Situation Report (SitRep)';
@@ -149,9 +149,8 @@ class AppStrings {
   String get exportPdf => isHindi ? 'PDF डाउनलोड / प्रिंट' : 'Export PDF';
 
   String get historyTitle => isHindi ? 'हाल की घटनाएं' : 'Recent Reports';
-  String get historyEmpty => isHindi
-      ? 'अभी कोई सहेजी गई घटना नहीं है।'
-      : 'No saved incidents yet.';
+  String get historyEmpty =>
+      isHindi ? 'अभी कोई सहेजी गई घटना नहीं है।' : 'No saved incidents yet.';
   String get clearHistory => isHindi ? 'साफ़ करें' : 'Clear All';
 
   String get offlineFallbackTitle => isHindi
@@ -168,9 +167,11 @@ class AppStrings {
   String get hazardsLabel => isHindi ? 'प्रमुख खतरे' : 'Primary Hazards';
   String get confidenceLabel => isHindi ? 'विश्वसनीयता नोट' : 'Confidence Note';
 
-  String get audioRecorded => isHindi ? 'वॉइस नोट संलग्न' : 'Voice note recorded';
+  String get audioRecorded =>
+      isHindi ? 'वॉइस नोट संलग्न' : 'Voice note recorded';
   String get gpsAttached => isHindi ? 'GPS संलग्न' : 'GPS Attached';
-  String get gpsFetching => isHindi ? 'लोकेशन प्राप्त हो रही है...' : 'Locating...';
+  String get gpsFetching =>
+      isHindi ? 'लोकेशन प्राप्त हो रही है...' : 'Locating...';
 
   String urgencyLabel(String key) {
     switch (key.toUpperCase()) {

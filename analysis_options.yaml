@@ -13,8 +13,16 @@ analyzer:
 
 linter:
   rules:
+    avoid_print: true
+    avoid_unnecessary_containers: true
+    await_only_futures: true
+    directives_ordering: true
     prefer_const_constructors: true
     prefer_const_declarations: true
+    prefer_final_locals: true
+    prefer_single_quotes: true
+    sized_box_for_whitespace: true
+    sort_child_properties_last: true
+    unnecessary_lambdas: true
+    use_colored_box: true
     use_super_parameters: true
-    avoid_print: true
-    await_only_futures: true

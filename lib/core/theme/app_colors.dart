@@ -222,14 +222,12 @@ class AppColors extends ThemeExtension<AppColors> {
       glassFill: Color.lerp(glassFill, other.glassFill, t) ?? glassFill,
       glassFillElevated:
           Color.lerp(glassFillElevated, other.glassFillElevated, t) ??
-              glassFillElevated,
-      glassBorder:
-          Color.lerp(glassBorder, other.glassBorder, t) ?? glassBorder,
+          glassFillElevated,
+      glassBorder: Color.lerp(glassBorder, other.glassBorder, t) ?? glassBorder,
       outline: Color.lerp(outline, other.outline, t) ?? outline,
       glassHighlight:
           Color.lerp(glassHighlight, other.glassHighlight, t) ?? glassHighlight,
-      textPrimary:
-          Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
       textSecondary:
           Color.lerp(textSecondary, other.textSecondary, t) ?? textSecondary,
       textMuted: Color.lerp(textMuted, other.textMuted, t) ?? textMuted,
@@ -237,30 +235,29 @@ class AppColors extends ThemeExtension<AppColors> {
           Color.lerp(primaryAccent, other.primaryAccent, t) ?? primaryAccent,
       onPrimaryAccent:
           Color.lerp(onPrimaryAccent, other.onPrimaryAccent, t) ??
-              onPrimaryAccent,
+          onPrimaryAccent,
       primaryContainer:
           Color.lerp(primaryContainer, other.primaryContainer, t) ??
-              primaryContainer,
+          primaryContainer,
       onPrimaryContainer:
           Color.lerp(onPrimaryContainer, other.onPrimaryContainer, t) ??
-              onPrimaryContainer,
+          onPrimaryContainer,
       critical: Color.lerp(critical, other.critical, t) ?? critical,
       criticalDeep:
           Color.lerp(criticalDeep, other.criticalDeep, t) ?? criticalDeep,
       criticalContainer:
           Color.lerp(criticalContainer, other.criticalContainer, t) ??
-              criticalContainer,
+          criticalContainer,
       onCriticalContainer:
           Color.lerp(onCriticalContainer, other.onCriticalContainer, t) ??
-              onCriticalContainer,
-      highUrgency:
-          Color.lerp(highUrgency, other.highUrgency, t) ?? highUrgency,
+          onCriticalContainer,
+      highUrgency: Color.lerp(highUrgency, other.highUrgency, t) ?? highUrgency,
       highUrgencyContainer:
           Color.lerp(highUrgencyContainer, other.highUrgencyContainer, t) ??
-              highUrgencyContainer,
+          highUrgencyContainer,
       onHighUrgencyContainer:
           Color.lerp(onHighUrgencyContainer, other.onHighUrgencyContainer, t) ??
-              onHighUrgencyContainer,
+          onHighUrgencyContainer,
       moderate: Color.lerp(moderate, other.moderate, t) ?? moderate,
       moderateTint:
           Color.lerp(moderateTint, other.moderateTint, t) ?? moderateTint,
@@ -269,10 +266,10 @@ class AppColors extends ThemeExtension<AppColors> {
           Color.lerp(verifiedDeep, other.verifiedDeep, t) ?? verifiedDeep,
       verifiedContainer:
           Color.lerp(verifiedContainer, other.verifiedContainer, t) ??
-              verifiedContainer,
+          verifiedContainer,
       onVerifiedContainer:
           Color.lerp(onVerifiedContainer, other.onVerifiedContainer, t) ??
-              onVerifiedContainer,
+          onVerifiedContainer,
       isDark: t < 0.5 ? isDark : other.isDark,
     );
   }

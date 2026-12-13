@@ -52,8 +52,9 @@ class HistoryRepository {
 
   Future<List<TriageResult>> deleteIncident(String id) async {
     final List<TriageResult> existing = await loadHistory();
-    final List<TriageResult> updated =
-        existing.where((TriageResult item) => item.id != id).toList();
+    final List<TriageResult> updated = existing
+        .where((TriageResult item) => item.id != id)
+        .toList();
     await _persist(updated);
     return updated;
   }
@@ -67,8 +68,9 @@ class HistoryRepository {
   Future<void> _persist(List<TriageResult> items) async {
     _cache = items;
     final SharedPreferences resolvedPrefs = await _getPrefs();
-    final String encoded =
-        jsonEncode(items.map((TriageResult e) => e.toJson()).toList());
+    final String encoded = jsonEncode(
+      items.map((TriageResult e) => e.toJson()).toList(),
+    );
     await resolvedPrefs.setString(_storageKey, encoded);
   }
 }

@@ -123,14 +123,14 @@ class _ActionCheckRow extends StatelessWidget {
 
     final Color bg = isAvoid
         ? (colors.isDark
-            ? colors.glassFillElevated
-            : colors.highUrgencyContainer.withValues(alpha: 0.55))
+              ? colors.glassFillElevated
+              : colors.highUrgencyContainer.withValues(alpha: 0.55))
         : colors.glassFillElevated;
     final Color border = isAvoid
         ? colors.highUrgency.withValues(alpha: 0.45)
         : (checked
-            ? colors.verified.withValues(alpha: 0.65)
-            : colors.glassBorder);
+              ? colors.verified.withValues(alpha: 0.65)
+              : colors.glassBorder);
     final Color checkBg = isAvoid
         ? colors.criticalDeep
         : (colors.isDark ? colors.verified : colors.verifiedDeep);
@@ -138,56 +138,57 @@ class _ActionCheckRow extends StatelessWidget {
         ? Colors.white
         : (colors.isDark ? colors.onPrimaryAccent : Colors.white);
 
-    return Semantics(
-      button: true,
-      checked: checked,
-      label: text,
-      excludeSemantics: true,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        button: true,
+        checked: checked,
+        label: text,
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: border),
-            ),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: checked ? checkBg : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: checked ? checkBg : colors.outline,
-                      width: 1.75,
+          child: ExcludeSemantics(
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: border),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: checked ? checkBg : Colors.transparent,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: checked ? checkBg : colors.outline,
+                        width: 1.75,
+                      ),
+                    ),
+                    child: checked
+                        ? Icon(
+                            LucideIcons.check,
+                            size: 14,
+                            color: checkIconColor,
+                          )
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      text,
+                      style: textTheme.bodyMedium?.copyWith(
+                        decoration: checked ? TextDecoration.lineThrough : null,
+                        color: checked ? colors.textMuted : colors.textPrimary,
+                      ),
                     ),
                   ),
-                  child: checked
-                      ? Icon(
-                          LucideIcons.check,
-                          size: 14,
-                          color: checkIconColor,
-                        )
-                      : null,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: textTheme.bodyMedium?.copyWith(
-                      decoration: checked ? TextDecoration.lineThrough : null,
-                      color: checked ? colors.textMuted : colors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

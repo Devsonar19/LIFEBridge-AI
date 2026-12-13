@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
+import 'package:lifebridge_ai/core/utils/input_sanitizer.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/features/intake/presentation/widgets/voice_recorder_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -74,10 +75,12 @@ class MultimodalInputCard extends StatelessWidget {
                 controller: textController,
                 maxLines: 6,
                 minLines: compactButtons ? 3 : 4,
+                maxLength: InputSanitizer.maxTextLength,
                 style: textTheme.bodyLarge,
                 decoration: InputDecoration(
                   hintText: strings.inputHint,
                   border: InputBorder.none,
+                  counterText: '',
                 ),
               ),
             ),

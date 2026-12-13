@@ -237,16 +237,19 @@ class _IntakeScreenState extends State<IntakeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                widget.strings.heroTitle,
-                textAlign: TextAlign.center,
-                style: isMobile
-                    ? textTheme.displaySmall?.copyWith(
-                        fontSize: 28,
-                        height: 1.21,
-                        letterSpacing: widget.strings.isHindi ? 0 : -0.5,
-                      )
-                    : textTheme.displaySmall,
+              Semantics(
+                header: true,
+                child: Text(
+                  widget.strings.heroTitle,
+                  textAlign: TextAlign.center,
+                  style: isMobile
+                      ? textTheme.displaySmall?.copyWith(
+                          fontSize: 28,
+                          height: 1.21,
+                          letterSpacing: widget.strings.isHindi ? 0 : -0.5,
+                        )
+                      : textTheme.displaySmall,
+                ),
               ).animate().fadeIn(duration: animDuration),
               const SizedBox(height: 10),
               Center(

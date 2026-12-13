@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
+import 'package:lifebridge_ai/core/utils/emergency_launcher.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Displays audited Indian official emergency helplines & Google Maps search links.
 class VerifiedResourcesCard extends StatelessWidget {
@@ -22,47 +21,6 @@ class VerifiedResourcesCard extends StatelessWidget {
   final List<String> mapsQueries;
   final AppStrings strings;
   final String localeCode;
-
-  Future<void> _callOrCopy(BuildContext context, String number) async {
-    bool launched = false;
-    try {
-      final Uri uri = Uri(scheme: 'tel', path: number);
-      launched = await launchUrl(uri);
-    } catch (_) {
-      launched = false;
-    }
-    if (!launched && context.mounted) {
-      await Clipboard.setData(ClipboardData(text: number));
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$number — ${strings.copiedToast}')),
-      );
-    }
-  }
-
-  Future<void> _openMapsSearch(BuildContext context, String query) async {
-    try {
-      final Uri uri = Uri.https(
-        'www.google.com',
-        '/maps/search/',
-        <String, String>{'api': '1', 'query': query},
-      );
-      final bool launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(uri.toString())),
-        );
-      }
-    } catch (_) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(query)),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -176,8 +134,11 @@ class VerifiedResourcesCard extends StatelessWidget {
                         button: true,
                         label: '${strings.callNow} ${res.phoneNumber}',
                         child: ElevatedButton.icon(
-                          onPressed: () =>
-                              _callOrCopy(context, res.phoneNumber),
+                          onPressed: () => EmergencyLauncher.callOrCopy(
+                            context,
+                            phoneNumber: res.phoneNumber,
+                            strings: strings,
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: colors.verifiedDeep,
                             foregroundColor: Colors.white,
@@ -212,7 +173,10 @@ class VerifiedResourcesCard extends StatelessWidget {
                       button: true,
                       label: 'Find $query on Google Maps',
                       child: OutlinedButton.icon(
-                        onPressed: () => _openMapsSearch(context, query),
+                        onPressed: () => EmergencyLauncher.openMapsSearch(
+                          context,
+                          query: query,
+                        ),
                         icon: Icon(
                           LucideIcons.mapPinned,
                           size: 16,

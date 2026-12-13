@@ -1,12 +1,11 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
+import 'package:lifebridge_ai/core/utils/emergency_launcher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Pinned translucent crimson glass SOS banner rendered for CRITICAL incidents.
 class PinnedSosBanner extends StatelessWidget {
@@ -16,18 +15,6 @@ class PinnedSosBanner extends StatelessWidget {
   });
 
   final AppStrings strings;
-
-  Future<void> _call112(BuildContext context) async {
-    final Uri uri = Uri(scheme: 'tel', path: '112');
-    final bool launched = await launchUrl(uri);
-    if (!launched && context.mounted) {
-      await Clipboard.setData(const ClipboardData(text: '112'));
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('112 — ${strings.copiedToast}')),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +34,11 @@ class PinnedSosBanner extends StatelessWidget {
             child: Material(
               color: colors.criticalDeep.withValues(alpha: 0.92),
               child: InkWell(
-                onTap: () => _call112(context),
+                onTap: () => EmergencyLauncher.callOrCopy(
+                  context,
+                  phoneNumber: '112',
+                  strings: strings,
+                ),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 54),
                   padding: const EdgeInsets.symmetric(

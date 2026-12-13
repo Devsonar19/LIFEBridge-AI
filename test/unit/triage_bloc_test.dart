@@ -118,5 +118,36 @@ void main() {
         ),
       ],
     );
+
+    blocTest<TriageBloc, TriageState>(
+      'toggles Do Now checklist index and appends clarification context on submit',
+      build: () {
+        when(() => mockService.analyzeCrisis(any()))
+            .thenAnswer((_) async => sampleResult);
+        when(() => mockRepo.resolveResources(any()))
+            .thenAnswer((_) async => const <VerifiedResource>[sos112]);
+        return TriageBloc(
+          triageService: mockService,
+          resourceRepository: mockRepo,
+        );
+      },
+      act: (TriageBloc bloc) async {
+        bloc.add(const TriageSubmitted(CrisisInput(text: 'Highway crash')));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const TriageDoStepToggled(0));
+        bloc.add(const TriageClarificationSubmitted('Both are conscious'));
+      },
+      verify: (TriageBloc bloc) {
+        verify(() => mockService.analyzeCrisis(
+              any(
+                that: isA<CrisisInput>().having(
+                  (CrisisInput i) => i.clarifications,
+                  'clarifications',
+                  contains('Both are conscious'),
+                ),
+              ),
+            )).called(1);
+      },
+    );
   });
 }

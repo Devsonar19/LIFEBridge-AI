@@ -26,8 +26,6 @@ class ImageCompressor {
       }
     }
 
-    final Uint8List encoded =
-        Uint8List.fromList(img.encodeJpg(resized, quality: quality));
-    return encoded.lengthInBytes < rawBytes.lengthInBytes ? encoded : rawBytes;
+    return Uint8List.fromList(img.encodeJpg(resized, quality: quality));
   }
 }

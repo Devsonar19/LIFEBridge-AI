@@ -105,7 +105,10 @@ class IncidentSummaryCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text(result.title, style: textTheme.headlineMedium),
+          Semantics(
+            header: true,
+            child: Text(result.title, style: textTheme.headlineMedium),
+          ),
           const SizedBox(height: 8),
           Text(
             result.urgencyReason,

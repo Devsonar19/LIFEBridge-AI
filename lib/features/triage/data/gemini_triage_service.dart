@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:lifebridge_ai/core/config/env_config.dart';
+import 'package:lifebridge_ai/core/utils/input_sanitizer.dart';
 import 'package:lifebridge_ai/features/triage/data/triage_parser.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
@@ -92,10 +93,11 @@ class GeminiTriageService {
         ? 'Hindi (Devanagari script)'
         : 'English';
 
+    final String sanitizedText = InputSanitizer.sanitizeText(input.text);
     final StringBuffer userContext = StringBuffer()
       ..writeln('Target Output Language: $targetLanguage')
       ..writeln(
-        'Input Text (may be English, Hindi, or Hinglish): ${input.text.trim().isEmpty ? "(No text entered; inspect attached media)" : input.text.trim()}',
+        'Input Text (may be English, Hindi, or Hinglish): ${sanitizedText.isEmpty ? "(No text entered; inspect attached media)" : sanitizedText}',
       );
 
     if (input.hasGps) {
@@ -104,7 +106,11 @@ class GeminiTriageService {
     if (input.clarifications.isNotEmpty) {
       userContext.writeln('Additional Clarifications from User:');
       for (final String note in input.clarifications) {
-        userContext.writeln('- $note');
+        final String cleanNote =
+            InputSanitizer.sanitizeText(note, maxLength: 500);
+        if (cleanNote.isNotEmpty) {
+          userContext.writeln('- $cleanNote');
+        }
       }
     }
     if (!input.hasImage) {
@@ -117,7 +123,8 @@ class GeminiTriageService {
       <String, dynamic>{'text': userContext.toString()},
     ];
 
-    if (input.hasImage) {
+    if (input.hasImage &&
+        input.imageBytes!.lengthInBytes <= InputSanitizer.maxImageBytes) {
       parts.add(<String, dynamic>{
         'inlineData': <String, dynamic>{
           'mimeType': input.imageMimeType ?? 'image/jpeg',
@@ -126,7 +133,8 @@ class GeminiTriageService {
       });
     }
 
-    if (input.hasAudio) {
+    if (input.hasAudio &&
+        input.audioBytes!.lengthInBytes <= InputSanitizer.maxAudioBytes) {
       parts.add(<String, dynamic>{
         'inlineData': <String, dynamic>{
           'mimeType': input.audioMimeType ?? 'audio/mp4',
@@ -149,6 +157,7 @@ class GeminiTriageService {
       ],
       'generationConfig': <String, dynamic>{
         'temperature': 0.2,
+        'maxOutputTokens': 1400,
         'responseMimeType': 'application/json',
         'responseSchema': _responseSchema,
       },

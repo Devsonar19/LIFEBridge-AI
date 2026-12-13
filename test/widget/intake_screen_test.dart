@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lifebridge_ai/app.dart';
@@ -16,8 +17,13 @@ void main() {
   });
 
   testWidgets(
-    'IntakeScreen renders controls, demo presets, toggles EN/HI, and blocks empty submit',
+    'IntakeScreen renders controls, demo presets, toggles EN/HI, and blocks empty submit on mobile width',
     (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(
         LifeBridgeApp(
           triageService: GeminiTriageService(apiKey: ''),

@@ -136,53 +136,62 @@ class _TopGlassBar extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
           child: GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             borderRadius: 18,
             child: Row(
               children: <Widget>[
-                InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () =>
-                      context.read<TriageBloc>().add(const TriageReset()),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            color: colors.primaryAccent.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            LucideIcons.heartPulse,
-                            size: 19,
-                            color: colors.primaryAccent,
-                          ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () =>
+                          context.read<TriageBloc>().add(const TriageReset()),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
                         ),
-                        const SizedBox(width: 10),
-                        Text(
-                          strings.appName,
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color:
+                                    colors.primaryAccent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                LucideIcons.heartPulse,
+                                size: 18,
+                                color: colors.primaryAccent,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                strings.appName,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 4),
                 _LanguagePill(
                   isHindi: uiState.isHindi,
                   onSelect: (String code) =>
                       context.read<ThemeLocaleCubit>().setLocale(code),
                 ),
-                const SizedBox(width: 6),
                 Semantics(
                   button: true,
                   label: uiState.isDark
@@ -278,10 +287,10 @@ class _LangButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
           child: Container(
             alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: selected ? colors.primaryAccent : Colors.transparent,
               borderRadius: BorderRadius.circular(999),

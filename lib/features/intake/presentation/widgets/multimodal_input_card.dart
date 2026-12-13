@@ -8,7 +8,7 @@ import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/features/intake/presentation/widgets/voice_recorder_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Hero frosted glass multimodal intake card (text + image + voice/audio + GPS).
+/// Centerpiece floating frosted glass multimodal intake card.
 class MultimodalInputCard extends StatelessWidget {
   const MultimodalInputCard({
     super.key,
@@ -53,17 +53,18 @@ class MultimodalInputCard extends StatelessWidget {
     final TextTheme textTheme = Theme.of(context).textTheme;
     final bool hasAttachments =
         imageBytes != null || audioBytes != null || gpsCoordinates != null;
+    final bool compactButtons = MediaQuery.sizeOf(context).width < 520;
 
     return GlassCard(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(compactButtons ? 20 : 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: GlassDecoration.surface(
               colors,
-              radius: 14,
+              radius: 16,
               elevated: true,
             ),
             child: Semantics(
@@ -71,8 +72,8 @@ class MultimodalInputCard extends StatelessWidget {
               textField: true,
               child: TextField(
                 controller: textController,
-                maxLines: 5,
-                minLines: 3,
+                maxLines: 6,
+                minLines: compactButtons ? 3 : 4,
                 style: textTheme.bodyLarge,
                 decoration: InputDecoration(
                   hintText: strings.inputHint,
@@ -94,16 +95,14 @@ class MultimodalInputCard extends StatelessWidget {
                     onRemove: onRemoveImage,
                   ),
                 if (audioBytes != null)
-                  _AttachmentChip(
-                    icon: LucideIcons.audioLines,
+                  _VerifiedAttachmentPill(
                     label: audioDurationSeconds != null
                         ? '${strings.audioRecorded} (${audioDurationSeconds}s)'
                         : strings.audioRecorded,
                     onRemove: onRemoveAudio,
                   ),
                 if (gpsCoordinates != null)
-                  _AttachmentChip(
-                    icon: LucideIcons.mapPin,
+                  _VerifiedAttachmentPill(
                     label: '${strings.gpsAttached}: $gpsCoordinates',
                     onRemove: onRemoveGps,
                   ),
@@ -111,89 +110,62 @@ class MultimodalInputCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
+          Row(
             children: <Widget>[
-              Semantics(
-                button: true,
-                label: strings.addPhoto,
-                child: OutlinedButton.icon(
-                  onPressed: onPickImage,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: colors.glassFillElevated,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: Icon(
-                    LucideIcons.camera,
-                    size: 18,
-                    color: colors.primaryAccent,
-                  ),
-                  label: Text(strings.addPhoto),
+              Expanded(
+                child: _TactileGlassButton(
+                  icon: LucideIcons.camera,
+                  label: strings.addPhoto,
+                  compact: compactButtons,
+                  onTap: onPickImage,
                 ),
               ),
-              VoiceRecorderButton(
-                strings: strings,
-                onAudioCaptured: onAudioCaptured,
-                onError: onMessage,
-              ),
-              Semantics(
-                button: true,
-                label: strings.uploadAudio,
-                child: OutlinedButton.icon(
-                  onPressed: onPickAudioFile,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: colors.glassFillElevated,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: Icon(
-                    LucideIcons.fileAudio,
-                    size: 18,
-                    color: colors.primaryAccent,
-                  ),
-                  label: Text(strings.uploadAudio),
+              const SizedBox(width: 10),
+              Expanded(
+                child: VoiceRecorderButton(
+                  strings: strings,
+                  compact: compactButtons,
+                  onAudioCaptured: onAudioCaptured,
+                  onError: onMessage,
                 ),
               ),
-              Semantics(
-                button: true,
-                label: strings.attachGps,
-                child: OutlinedButton.icon(
-                  onPressed: isLocatingGps ? null : onAttachGps,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: colors.glassFillElevated,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                  ),
-                  icon: isLocatingGps
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          LucideIcons.mapPin,
-                          size: 18,
-                          color: colors.primaryAccent,
-                        ),
-                  label: Text(
-                    isLocatingGps ? strings.gpsFetching : strings.attachGps,
-                  ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _TactileGlassButton(
+                  icon: LucideIcons.locateFixed,
+                  label: isLocatingGps ? strings.gpsFetching : strings.attachGps,
+                  compact: compactButtons,
+                  isLoading: isLocatingGps,
+                  onTap: isLocatingGps ? null : onAttachGps,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Semantics(
+              button: true,
+              label: strings.uploadAudio,
+              child: TextButton.icon(
+                onPressed: onPickAudioFile,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 40),
+                  foregroundColor: colors.textMuted,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                ),
+                icon: const Icon(LucideIcons.fileAudio, size: 15),
+                label: Text(
+                  strings.uploadAudio,
+                  style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               boxShadow: GlassDecoration.primaryButtonShadows(colors),
             ),
             child: Semantics(
@@ -203,13 +175,100 @@ class MultimodalInputCard extends StatelessWidget {
                 onPressed: onAnalyze,
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-                icon: const Icon(LucideIcons.sparkles, size: 18),
+                icon: const Icon(LucideIcons.sparkles, size: 19),
                 label: Text(strings.analyzeCrisis),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TactileGlassButton extends StatelessWidget {
+  const _TactileGlassButton({
+    required this.icon,
+    required this.label,
+    required this.compact,
+    this.isLoading = false,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool compact;
+  final bool isLoading;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = AppColors.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 52),
+          backgroundColor: colors.glassFill,
+          foregroundColor: colors.textPrimary,
+          side: BorderSide(color: colors.glassBorder),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 6 : 12,
+            vertical: 10,
+          ),
+        ),
+        child: compact
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  isLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(icon, size: 19, color: colors.primaryAccent),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall,
+                  ),
+                ],
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  isLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(icon, size: 19, color: colors.primaryAccent),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelLarge,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -265,14 +324,12 @@ class _ImagePreviewChip extends StatelessWidget {
   }
 }
 
-class _AttachmentChip extends StatelessWidget {
-  const _AttachmentChip({
-    required this.icon,
+class _VerifiedAttachmentPill extends StatelessWidget {
+  const _VerifiedAttachmentPill({
     required this.label,
     required this.onRemove,
   });
 
-  final IconData icon;
   final String label;
   final VoidCallback onRemove;
 
@@ -280,24 +337,36 @@ class _AttachmentChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     return Container(
-      padding: const EdgeInsets.only(left: 10, right: 4, top: 4, bottom: 4),
+      padding: const EdgeInsets.only(left: 10, right: 4, top: 3, bottom: 3),
       decoration: BoxDecoration(
-        color: colors.glassFillElevated,
+        color: colors.verifiedContainer,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colors.glassBorder),
+        border: Border.all(color: colors.verified.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 15, color: colors.primaryAccent),
+          Icon(LucideIcons.circleCheck, size: 15, color: colors.verifiedDeep),
           const SizedBox(width: 6),
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colors.onVerifiedContainer,
+                fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
           IconButton(
             onPressed: onRemove,
             tooltip: 'Remove',
-            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
             padding: EdgeInsets.zero,
-            icon: Icon(LucideIcons.x, size: 14, color: colors.textMuted),
+            icon: Icon(
+              LucideIcons.x,
+              size: 14,
+              color: colors.onVerifiedContainer,
+            ),
           ),
         ],
       ),

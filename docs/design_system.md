@@ -1,127 +1,199 @@
-# Design System & UI Specification — LIFEBridge AI
-
-## 1. Visual Direction
-- **Aesthetic:** Minimalist **Glassmorphism** with **Clean White (Light)** and **Deep Dark** dual themes.
-- **Design Philosophy:** Calm clarity under crisis. Frosted glass surfaces with multi-layered elevation shadows create clear visual hierarchy, while high-contrast typography and disciplined semantic color accents ensure critical actions (`Call 112`, `Do Immediately`, `Verified Helpline`) stand out within 2 seconds.
-- **Responsive Targets:** Mobile-first (`360px–480px`) scaling smoothly into centered max-width (`760px` intake / `960px` dashboard) layouts on tablet and desktop web.
-
+---
+name: "LIFEBridge AI"
+description: "Minimalist, high-trust glassmorphism emergency-response design system with Clean White light mode, Deep Dark mode, and bilingual English/Hindi typography."
 ---
 
-## 2. Dual-Theme Color Tokens
+## Overview
 
-### 2.1 Clean White (Light Mode — Default)
-| Token | Value | Usage |
-|---|---|---|
-| `canvas` | `#F8FAFC` | Base background behind ambient radial mesh |
-| `ambientGlow1` | `rgba(56, 189, 248, 0.14)` | Subtle top-left sky radial orb |
-| `ambientGlow2` | `rgba(99, 102, 241, 0.08)` | Subtle bottom-right soft indigo orb |
-| `glassFill` | `rgba(255, 255, 255, 0.72)` | Primary frosted glass card fill |
-| `glassFillElevated` | `rgba(255, 255, 255, 0.86)` | Inputs, sticky bars, active pills |
-| `glassBorder` | `rgba(15, 23, 42, 0.08)` | 1px crisp outer card border |
-| `glassHighlight` | `rgba(255, 255, 255, 0.90)` | Subtle inner top-edge sheen |
-| `textPrimary` | `#0F172A` | Headlines, body text (WCAG AAA) |
-| `textSecondary` | `#475569` | Metadata, subtitles, timestamps |
-| `textMuted` | `#64748B` | Disclaimers, placeholders |
-| `primaryAccent` | `#2563EB` | Primary CTA ("Analyze Crisis"), active toggles |
+LIFEBridge AI is a minimalist, high-trust emergency-response and crisis-triage interface. Built for high-stress situations on both mobile phones and desktop browsers, it pairs calm, airy **Glassmorphism** with crisp **Minimalism**: generous whitespace, translucent frosted surfaces over subtle ambient radial glows, thin line iconography, and unmistakable semantic color signals that separate critical life-safety actions from calm AI-assisted guidance.
 
-### 2.2 Deep Dark Mode
-| Token | Value | Usage |
-|---|---|---|
-| `canvas` | `#090D12` | Deep obsidian background |
-| `ambientGlow1` | `rgba(56, 189, 248, 0.12)` | Subtle top-left cyan ambient orb |
-| `ambientGlow2` | `rgba(239, 68, 68, 0.07)` | Subtle warm ambient balance orb |
-| `glassFill` | `rgba(20, 27, 36, 0.68)` | Primary dark frosted glass card fill |
-| `glassFillElevated` | `rgba(30, 41, 59, 0.78)` | Inputs, sticky bars, active pills |
-| `glassBorder` | `rgba(255, 255, 255, 0.12)` | 1px luminous hairline glass border |
-| `glassHighlight` | `rgba(255, 255, 255, 0.16)` | Subtle top specular edge |
-| `textPrimary` | `#F8FAFC` | Headlines, body text (WCAG AAA) |
-| `textSecondary` | `#CBD5E1` | Metadata, subtitles |
-| `textMuted` | `#94A3B8` | Disclaimers, placeholders |
-| `primaryAccent` | `#38BDF8` | Primary CTA, active focus rings |
+The system defaults to **Clean White (Light Mode)** for outdoor daytime legibility during emergencies, while offering an instant **Deep Dark Mode** toggle for low-light or nighttime power-outage scenarios.
 
-### 2.3 Semantic Urgency & Safety Tokens (Both Themes)
-| Role | Hex | Light Tint Fill | Dark Tint Fill |
-|---|---|---|---|
-| **CRITICAL / SOS** | `#EF4444` | `rgba(239, 68, 68, 0.12)` | `rgba(239, 68, 68, 0.20)` |
-| **HIGH URGENCY** | `#F97316` | `rgba(249, 115, 22, 0.12)` | `rgba(249, 115, 22, 0.20)` |
-| **MODERATE** | `#CA8A04` / `#EAB308` | `rgba(234, 179, 8, 0.14)` | `rgba(234, 179, 8, 0.20)` |
-| **LOW / VERIFIED** | `#059669` / `#10B981` | `rgba(16, 185, 129, 0.12)` | `rgba(16, 185, 129, 0.20)` |
+## Colors
 
----
+The palette anchors on high-contrast neutral slates for calm readability, paired with four strict semantic accents that carry meaning only—never decoration:
 
-## 3. Glassmorphism & Detailed Shadow Recipes
+- **Primary Action Blue:** `#2563EB` in Clean White mode and `#38BDF8` in Deep Dark mode for primary analysis and interactive controls.
+- **Critical SOS Red (`#EF4444`):** Reserved exclusively for life-safety SOS banners, 112 emergency calls, and critical severity pills.
+- **High Urgency Amber (`#F97316`):** Marks immediate hazards, caution alerts, and "Avoid" safety instructions.
+- **Verified Helpline Emerald (`#10B981`):** Confirms officially verified emergency helplines (112, 1070) and completed safety steps.
 
-### 3.1 Standard Frosted Glass Card (`GlassCard`)
-- **Border Radius:** `20px` (`BorderRadius.circular(20)`)
-- **Blur Filter:** `ImageFilter.blur(sigmaX: 18, sigmaY: 18)`
-- **Border:** `1.0px solid glassBorder`
-- **Multi-Layered Shadow (Light Mode):**
-  1. Tight Contact Shadow: `BoxShadow(color: Color(0x0F0F172A), blurRadius: 4, offset: Offset(0, 2))`
-  2. Mid Elevation Shadow: `BoxShadow(color: Color(0x120F172A), blurRadius: 16, spreadRadius: -2, offset: Offset(0, 8))`
-  3. Wide Ambient Diffusion: `BoxShadow(color: Color(0x0D1E293B), blurRadius: 36, spreadRadius: -4, offset: Offset(0, 20))`
-- **Multi-Layered Shadow (Dark Mode):**
-  1. Tight Contact Shadow: `BoxShadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 2))`
-  2. Deep Ambient Shadow: `BoxShadow(color: Color(0x80000000), blurRadius: 28, spreadRadius: -4, offset: Offset(0, 14))`
+```yaml
+colors:
+  critical: "#EF4444"
+  critical-deep: "#B91A24"
+  on-critical-deep: "#FFFFFF"
+  critical-container: "#FFEDEB"
+  on-critical-container: "#68000A"
+  urgency: "#F97316"
+  urgency-container: "#FFEDE6"
+  on-urgency-container: "#552100"
+  verified: "#10B981"
+  verified-deep: "#006C49"
+  on-verified-deep: "#FFFFFF"
+  verified-container: "#BEFFDB"
+  on-verified-container: "#002113"
+  light:
+    primary: "#2563EB"
+    on-primary: "#FFFFFF"
+    primary-container: "#EEF0FF"
+    on-primary-container: "#002A78"
+    surface: "#F8FAFC"
+    surface-glass: "#FFFFFF"
+    on-surface: "#0F172A"
+    on-surface-muted: "#64748B"
+    outline: "#CBD5E1"
+  dark:
+    primary: "#38BDF8"
+    on-primary: "#090D12"
+    primary-container: "#00354A"
+    on-primary-container: "#C4E7FF"
+    surface: "#090D12"
+    surface-glass: "#141B24"
+    on-surface: "#F8FAFC"
+    on-surface-muted: "#94A3B8"
+    outline: "#334155"
+```
 
-### 3.2 Primary CTA Button Shadow
-- Accent Glow Shadow: `BoxShadow(color: primaryAccent.withValues(alpha: 0.32), blurRadius: 20, spreadRadius: -2, offset: Offset(0, 10))`
+## Typography
 
----
+An ultra-clean geometric sans-serif (**Inter**) handles all English UI, triage headings, and tabular coordinates/helpline numbers, paired with **Noto Sans Devanagari** for crisp bilingual Hindi (`EN / हिं`) support. All numeric figures, timestamps, and emergency numbers use `tabular-nums`.
 
-## 4. Typography (`google_fonts`)
-- **Display & UI Font:** `Plus Jakarta Sans` (headings, pills, buttons) + `Inter` (body, forms, reports).
-- **Hindi Script Pairing:** `Noto Sans Devanagari` applied seamlessly when locale is `hi` or Devanagari characters are displayed.
-- **Scale:**
-  - `Display / Screen Title`: `24px`, SemiBold (`w600`), letter-spacing `-0.4`
-  - `Card Header`: `16px`, SemiBold (`w600`), letter-spacing `-0.2`
-  - `Body Primary`: `15px`, Regular (`w400`), line-height `1.5`
-  - `Body Compact / List`: `14px`, Regular (`w400`), line-height `1.45`
-  - `Badge / Pill`: `12px`, Bold (`w700`), letter-spacing `+0.6`, UPPERCASE
-  - `Caption / Disclaimer`: `12px`, Medium (`w500`)
+```yaml
+typography:
+  display-lg:
+    fontFamily: "Inter"
+    fontSize: 36px
+    fontWeight: 700
+    lineHeight: 44px
+    letterSpacing: -0.75px
+  display-lg-mobile:
+    fontFamily: "Inter"
+    fontSize: 28px
+    fontWeight: 700
+    lineHeight: 34px
+    letterSpacing: -0.5px
+  headline-lg:
+    fontFamily: "Inter"
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 32px
+    letterSpacing: -0.4px
+  headline-md:
+    fontFamily: "Inter"
+    fontSize: 18px
+    fontWeight: 600
+    lineHeight: 26px
+    letterSpacing: -0.2px
+  title-md:
+    fontFamily: "Inter"
+    fontSize: 16px
+    fontWeight: 600
+    lineHeight: 24px
+    letterSpacing: -0.1px
+  body-md:
+    fontFamily: "Inter"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 24px
+    letterSpacing: 0px
+  body-sm:
+    fontFamily: "Inter"
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0px
+  label-lg:
+    fontFamily: "Inter"
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 20px
+    letterSpacing: 0px
+  label-sm:
+    fontFamily: "Inter"
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 16px
+    letterSpacing: 0.2px
+  devanagari-md:
+    fontFamily: "Noto Sans Devanagari"
+    fontSize: 15px
+    fontWeight: 500
+    lineHeight: 24px
+    letterSpacing: 0px
+```
 
----
+## Layout & Spacing
 
-## 5. Layout & Screen Blueprints
+Mobile-first single-column flow (`390px` viewport) that scales smoothly to a centered, breathable responsive web layout (`max-w-5xl` on desktop `1280px`) with a two-column triage grid on larger viewports. All interactive controls and touch targets enforce a **minimum 48px height/hit area** (`min-h-12`) for stress-tested accessibility.
 
-### Screen 1: Crisis Intake (Home)
-1. **Top Glass Header Bar:** Left: `LIFEBridge AI` minimalist logo mark + wordmark. Right: `EN / हिं` glass segmented pill, Light/Dark icon toggle (`LucideIcons.sun` / `LucideIcons.moon`), History icon button (`LucideIcons.history`).
-2. **Hero Glass Input Card:**
-   - Multiline borderless-style input field (*"Describe the emergency in English, Hindi, or Hinglish..."*).
-   - Attachment preview strip (shows compressed photo thumbnail, voice note duration pill, or GPS coordinate pill with dismiss `×` buttons).
-   - 3 tactile glass icon buttons (`minHeight: 48px`): **Photo** (`camera`), **Voice** (`mic`), **GPS** (`mapPin`).
-   - Full-width Primary CTA: **Analyze Crisis** with colored drop shadow.
-3. **Demo Scenario Strip ("Try a Live Scenario"):**
-   - 3 horizontal glass mini-cards with icon, title, and language/modality tag:
-     1. *Flooded School Street* (Photo + Hindi/EN)
-     2. *Highway Road Accident* (Photo + EN)
-     3. *Missing Child Alert* (Photo + Hinglish)
-4. **Bottom Safety Notice:** Quiet muted line: *"AI assists triage. In life-threatening emergencies, call 112 immediately."*
+```yaml
+spacing:
+  gutter-xs: 4px
+  gutter-sm: 8px
+  gutter-md: 16px
+  gutter-lg: 24px
+  gutter-xl: 32px
+  section: 40px
+  page-margin: 20px
+```
 
-### Screen 2: Triage & Action Dashboard
-1. **Pinned Critical SOS Banner (Conditional — `CRITICAL` only):** Translucent crimson glass bar (`#EF4444`) with subtle red glow shadow: **Call 112 — National Emergency** (`minHeight: 52px`).
-2. **Incident Summary Card:**
-   - Top row: Glowing `UrgencyBadge` (`CRITICAL` / `HIGH` / `MODERATE` / `LOW`) + Category glass pill.
-   - Incident headline + clean user-reported summary.
-   - Extracted entity chips: Location, People Affected, Primary Hazards.
-   - Subtle info pill: *"AI-Assisted Triage — Verify with Authorities"*.
-3. **AI Visual Findings Card (Shown when image uploaded):**
-   - Thumbnail of uploaded photo alongside bulleted AI visual detections, labeled *"Detected from image (Unverified)"*.
-4. **Immediate Action Plan Card:**
-   - Interactive checkable list split into **Do Immediately** (emerald check icons) and **Avoid** (amber/red warning icons).
-5. **"What's Missing?" Clarifier Bar (Shown if `missing_info_prompts` non-empty):**
-   - Horizontal glass chips; tapping opens a compact inline text input + **Update Analysis** button.
-6. **Verified Emergency Resources Card:**
-   - Clean list tiles for each matched official helpline showing Service Name, large bold number, emerald **`Verified`** pill, one-tap **Call** button, and **Nearby on Maps** chips.
-7. **Floating Bottom Glass Bar:** Full-width **Generate Shareable SitRep** button + secondary **New Report** icon button.
+## Elevation & Depth
 
-### Screen 3: Smart SitRep Modal Sheet & History Drawer
-- **SitRep Bottom Sheet / Dialog:** Clean monospace-accented structured preview card with **Copy for WhatsApp / SMS** (shows confirmation toast) and **Export PDF** buttons.
-- **History Drawer:** Clean frosted side panel listing past incidents by urgency color dot, headline, and relative timestamp.
+Depth is achieved through **layered frosted glassmorphism** rather than heavy opaque borders:
 
----
+- **Clean White (Light Mode):** Translucent white glass cards (`bg-light-surface-glass/75 backdrop-blur-xl`) over a subtle soft-blue/cool-gray ambient radial mesh glow (`#F8FAFC` base). Framed by a 1px crisp translucent slate border (`border border-light-on-surface/10`) and a multi-layered floating shadow (tight contact shadow `0 2px 6px rgba(15, 23, 42, 0.04)` + wide diffused ambient shadow `0 18px 40px -12px rgba(15, 23, 42, 0.08)`).
+- **Deep Dark Mode:** Obsidian `#090D12` canvas with dark frosted glass (`bg-dark-surface-glass/70 backdrop-blur-xl`), a subtle 1px luminous top-edge glass highlight (`border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_44px_-12px_rgba(0,0,0,0.65)]`).
+- **SOS Banner Glow:** The pinned Call 112 banner uses translucent crimson glass with a soft red ambient drop shadow (`shadow-[0_12px_28px_-6px_rgba(239,68,68,0.28)]`).
 
-## 6. Motion & Micro-Interactions (`flutter_animate`)
-- Staggered `fadeIn(220ms) + slideY(begin: 0.06)` entrance for Dashboard cards.
-- Gentle shimmer skeleton inside `GlassCard` placeholders while Gemini analyzes input.
-- Subtle pulse ring on active voice recording button and `CRITICAL` SOS call icon.
-- Respect `MediaQuery.disableAnimationsOf(context)` for reduced-motion accessibility.
+## Shapes
+
+Generous, calm geometry built on **20px rounded glass cards** (`rounded-xl`), **12px–14px inner controls** (`rounded-lg`), and **full-pill status badges and toggles** (`rounded-full`).
+
+```yaml
+rounded:
+  sm: 8px
+  DEFAULT: 12px
+  md: 14px
+  lg: 16px
+  xl: 20px
+  full: 9999px
+```
+
+## Motion & Micro-interaction
+
+Fast, reassuring, and zero-distraction. Button presses and theme/language toggles respond immediately (`120ms`), while glass cards settle smoothly (`220ms`). No decorative looping animations; only an optional subtle SOS status indicator where critical life-safety urgency applies.
+
+```yaml
+motion:
+  state-change:
+    duration: 120ms
+    delay: 0ms
+    timingFunction: ease-out
+  surface-enter:
+    duration: 220ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+  surface-exit:
+    duration: 150ms
+    delay: 0ms
+    timingFunction: cubic-bezier(0.3, 0, 1, 1)
+```
+
+## Voice & Content Strategy
+
+- **Tone of voice:** Calm, direct, authoritative, and empathetic. Never alarmist, never verbose.
+- **Capitalisation:** Sentence case for instructions and summaries; Title Case for screen titles, action buttons, and helpline names.
+- **Button and action labels:** Clear verb-first actions (`Analyze Crisis`, `Call 112 Now`, `Share Situation Report`, `Attach GPS`).
+- **Bilingual parity:** Seamless switching between English (`EN`) and Hindi (`हिं`) with clear, natural crisis terminology.
+
+## Components
+
+Component implementations live as individual HTML sticker sheet files in
+`components/`. Each file contains the canonical, styled HTML components with
+`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+
+- **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
+- **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
+- **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
+- **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`

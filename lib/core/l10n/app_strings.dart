@@ -1,4 +1,4 @@
-/// Bilingual (English / Hindi) UI string catalog for LIFEBridge AI.
+/// Bilingual (English / Hindi) UI string catalog matching the LIFEBridge AI Design System.
 class AppStrings {
   const AppStrings._(this.isHindi);
 
@@ -13,25 +13,28 @@ class AppStrings {
       : 'Turning Real-World Crises into Structured Action';
 
   String get heroTitle => isHindi
-      ? 'त्वरित आपातकालीन ट्राइएज और सहायता'
-      : 'Instant Multimodal Crisis Triage';
+      ? 'आपातकाल को स्पष्ट कार्य योजना में बदलें।'
+      : 'Turn chaos into a clear action plan.';
   String get heroSubtitle => isHindi
-      ? 'अंग्रेज़ी, हिंदी या हिंग्लिश में स्थिति लिखें, फ़ोटो जोड़ें या वॉइस नोट रिकॉर्ड करें।'
-      : 'Describe what is happening in English, Hindi, or Hinglish—attach a photo, voice note, or GPS.';
+      ? 'टेक्स्ट, फोटो या वॉइस से स्थिति बताएं। LIFEBridge AI तुरंत ट्रायज, खतरे की पहचान और सत्यापित हेल्पलाइन प्रदान करता है।'
+      : 'Share what is happening by text, photo, or voice. LIFEBridge AI structures immediate triage, hazard detection, and verified local helplines.';
 
   String get inputHint => isHindi
-      ? 'आपातकाल का विवरण लिखें (जैसे: स्कूल के बाहर घुटनों तक पानी, बिजली का खंभा झुका है)...'
-      : 'Describe the emergency in English, Hindi, or Hinglish...';
+      ? 'अंग्रेज़ी या हिंदी में आपातकालीन स्थिति का वर्णन करें...'
+      : 'Describe the emergency in English or Hindi...';
 
-  String get addPhoto => isHindi ? 'फ़ोटो जोड़ें' : 'Photo';
-  String get recordVoice => isHindi ? 'वॉइस नोट' : 'Voice';
+  String get addPhoto => isHindi ? 'फ़ोटो जोड़ें' : 'Add Photo';
+  String get recordVoice => isHindi ? 'वॉइस नोट' : 'Voice Note';
   String get stopVoice => isHindi ? 'रिकॉर्डिंग रोकें' : 'Stop';
-  String get uploadAudio => isHindi ? 'ऑडियो अपलोड' : 'Audio File';
-  String get attachGps => isHindi ? 'जीपीएस' : 'GPS';
-  String get analyzeCrisis => isHindi ? 'संकट का विश्लेषण करें' : 'Analyze Crisis';
+  String get uploadAudio => isHindi ? 'ऑडियो फ़ाइल' : 'Audio File';
+  String get attachGps => isHindi ? 'GPS जोड़ें' : 'Attach GPS';
+  String get analyzeCrisis =>
+      isHindi ? 'संकट का विश्लेषण करें' : 'Analyze Crisis';
 
   String get demoStripTitle =>
-      isHindi ? 'लाइव डेमो परिदृश्य आज़माएं' : 'Try a Live Scenario';
+      isHindi ? 'डेमो परिदृश्य आज़माएं' : 'Try a Demo Scenario';
+  String get demoStripHint =>
+      isHindi ? 'सैंपल रिपोर्ट लोड करने के लिए चुनें' : 'Click a scenario to load sample report';
 
   String get safetyFooter => isHindi
       ? 'AI केवल सहायता करता है। जानलेवा आपातकाल में तुरंत 112 पर कॉल करें।'
@@ -54,45 +57,51 @@ class AppStrings {
   String get call112Banner => isHindi
       ? '112 पर कॉल करें — राष्ट्रीय आपातकाल'
       : 'Call 112 — National Emergency';
-  String get callNow => isHindi ? 'कॉल करें' : 'Call';
+  String get callNow => isHindi ? 'कॉल' : 'Call';
   String get copyNumber => isHindi ? 'कॉपी करें' : 'Copy';
-  String get copiedToast => isHindi ? 'क्लिपबोर्ड पर कॉपी किया गया' : 'Copied to clipboard';
+  String get copiedToast =>
+      isHindi ? 'क्लिपबोर्ड पर कॉपी किया गया' : 'Copied to clipboard';
 
+  String get aiAssistedTag =>
+      isHindi ? 'AI-सहायता प्राप्त ट्रायज' : 'AI-Assisted Triage';
   String get aiDisclaimerPill => isHindi
-      ? 'AI-सहायता प्राप्त ट्राइएज — अधिकारियों से पुष्टि करें'
+      ? 'AI-सहायता प्राप्त ट्रायज — अधिकारियों से पुष्टि करें'
       : 'AI-Assisted Triage — Verify with Authorities';
   String get userReportedHeader =>
       isHindi ? 'उपयोगकर्ता द्वारा दी गई जानकारी' : 'User-Reported Details';
-  String get visualFindingsHeader => isHindi
-      ? 'AI दृश्य अवलोकन (असत्यापित)'
-      : 'AI Visual Observations (Unverified)';
+  String get visualFindingsHeader =>
+      isHindi ? 'AI दृश्य निष्कर्ष' : 'AI Visual Findings';
   String get visualFindingsCaption => isHindi
-      ? 'अपलोड की गई छवि से पहचाना गया — मौके पर पुष्टि आवश्यक'
-      : 'Detected from uploaded image — verify on site';
+      ? 'असत्यापित — अपलोड की गई छवि से पहचाना गया'
+      : 'Unverified — detected from uploaded image';
+  String hazardsCount(int count) => isHindi
+      ? '$count खतरे'
+      : '$count ${count == 1 ? 'Hazard' : 'Hazards'}';
 
   String get actionPlanTitle =>
-      isHindi ? 'तत्काल सुरक्षा कार्य योजना' : 'Immediate Safety Action Plan';
-  String get doImmediately =>
-      isHindi ? 'तुरंत करें (Do Immediately)' : 'Do Immediately';
+      isHindi ? 'तत्काल कार्य योजना' : 'Immediate Action Plan';
+  String get doImmediately => isHindi ? 'तुरंत करें (Do Now)' : 'Do Now';
   String get avoidSteps => isHindi ? 'इनसे बचें (Avoid)' : 'Avoid';
 
-  String get missingInfoTitle =>
-      isHindi ? 'क्या जानकारी अधूरी है? संदर्भ जोड़ें:' : "What's Missing? Add quick context:";
+  String get missingInfoTitle => isHindi
+      ? 'क्या जानकारी अधूरी है? संदर्भ जोड़ें:'
+      : "What's Missing? Add quick context:";
   String get clarificationHint =>
       isHindi ? 'अतिरिक्त विवरण लिखें...' : 'Add clarifying detail...';
   String get updateAnalysis =>
       isHindi ? 'विश्लेषण अपडेट करें' : 'Update Analysis';
 
-  String get verifiedResourcesTitle => isHindi
-      ? 'सत्यापित आपातकालीन सहायता'
-      : 'Verified Emergency Resources';
+  String get verifiedResourcesTitle =>
+      isHindi ? 'सत्यापित हेल्पलाइन' : 'Verified Helplines';
   String get verifiedBadge => isHindi ? 'सत्यापित' : 'Verified';
   String get nearbyMapsTitle =>
-      isHindi ? 'Google Maps पर नज़दीकी सहायता खोजें' : 'Find Nearby on Google Maps';
+      isHindi ? 'Google Maps पर नज़दीकी सहायता' : 'Find Nearby on Google Maps';
 
   String get generateSitRep =>
-      isHindi ? 'शेयर करने योग्य SitRep बनाएं' : 'Generate Shareable SitRep';
+      isHindi ? 'स्थिति रिपोर्ट साझा करें' : 'Share Situation Report';
   String get newReport => isHindi ? 'नई रिपोर्ट' : 'New Report';
+  String get backToIntakeTooltip =>
+      isHindi ? 'संकट इनपुट पर वापस जाएं' : 'Back to Crisis Intake';
 
   String get sitRepTitle =>
       isHindi ? 'स्थिति रिपोर्ट (SitRep)' : 'Situation Report (SitRep)';
@@ -100,11 +109,11 @@ class AppStrings {
       isHindi ? 'WhatsApp / SMS के लिए कॉपी करें' : 'Copy for WhatsApp / SMS';
   String get exportPdf => isHindi ? 'PDF डाउनलोड / प्रिंट' : 'Export PDF';
 
-  String get historyTitle => isHindi ? 'हाल की घटनाएं' : 'Incident History';
+  String get historyTitle => isHindi ? 'हाल की घटनाएं' : 'Recent Reports';
   String get historyEmpty => isHindi
       ? 'अभी कोई सहेजी गई घटना नहीं है।'
       : 'No saved incidents yet.';
-  String get clearHistory => isHindi ? 'इतिहास साफ़ करें' : 'Clear All';
+  String get clearHistory => isHindi ? 'साफ़ करें' : 'Clear All';
 
   String get offlineFallbackTitle => isHindi
       ? 'AI विश्लेषण उपलब्ध नहीं — सुरक्षित आपातकालीन मोड'
@@ -120,7 +129,7 @@ class AppStrings {
   String get hazardsLabel => isHindi ? 'प्रमुख खतरे' : 'Primary Hazards';
   String get confidenceLabel => isHindi ? 'विश्वसनीयता नोट' : 'Confidence Note';
 
-  String get audioRecorded => isHindi ? 'वॉइस नोट संलग्न' : 'Voice Note Attached';
+  String get audioRecorded => isHindi ? 'वॉइस नोट संलग्न' : 'Voice note recorded';
   String get gpsAttached => isHindi ? 'GPS संलग्न' : 'GPS Attached';
   String get gpsFetching => isHindi ? 'लोकेशन प्राप्त हो रही है...' : 'Locating...';
 
@@ -140,9 +149,9 @@ class AppStrings {
   String categoryLabel(String key) {
     switch (key.toUpperCase()) {
       case 'FLOOD':
-        return isHindi ? 'बाढ़ / जलभराव' : 'Flood';
+        return isHindi ? 'बाढ़ आपातकाल' : 'Flood Emergency';
       case 'MEDICAL':
-        return isHindi ? 'चिकित्सा आपातकाल' : 'Medical';
+        return isHindi ? 'चिकित्सा आपातकाल' : 'Medical Emergency';
       case 'ROAD_ACCIDENT':
         return isHindi ? 'सड़क दुर्घटना' : 'Road Accident';
       case 'MISSING_PERSON':
@@ -150,7 +159,7 @@ class AppStrings {
       case 'FOOD_SHORTAGE':
         return isHindi ? 'खाद्य / आपूर्ति संकट' : 'Food & Aid';
       case 'FIRE':
-        return isHindi ? 'आग / बचाव' : 'Fire';
+        return isHindi ? 'आग / बचाव' : 'Fire Emergency';
       case 'PUBLIC_SAFETY':
         return isHindi ? 'जन सुरक्षा' : 'Public Safety';
       default:

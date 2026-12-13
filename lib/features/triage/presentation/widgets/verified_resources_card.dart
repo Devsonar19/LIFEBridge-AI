@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
+import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -50,17 +51,47 @@ class VerifiedResourcesCard extends StatelessWidget {
 
     return GlassCard(
       enableBlur: false,
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
-              Icon(LucideIcons.shieldCheck, size: 19, color: colors.verified),
-              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   strings.verifiedResourcesTitle,
-                  style: textTheme.titleMedium,
+                  style: textTheme.titleLarge,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.verifiedContainer,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: colors.verified.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      LucideIcons.badgeCheck,
+                      size: 14,
+                      color: colors.verifiedDeep,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      strings.verifiedBadge,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.onVerifiedContainer,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -77,7 +108,6 @@ class VerifiedResourcesCard extends StatelessWidget {
                   border: Border.all(color: colors.glassBorder),
                 ),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
                     Expanded(
                       child: Column(
@@ -85,67 +115,58 @@ class VerifiedResourcesCard extends StatelessWidget {
                         children: <Widget>[
                           Wrap(
                             spacing: 8,
-                            runSpacing: 6,
+                            runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
+                              SelectableText(
+                                res.secondaryNumber != null
+                                    ? '${res.phoneNumber} / ${res.secondaryNumber}'
+                                    : res.phoneNumber,
+                                style: textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
                               Text(
                                 res.serviceName(localeCode),
                                 style: textTheme.labelLarge,
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: colors.verifiedTint,
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  strings.verifiedBadge,
-                                  style: textTheme.labelSmall?.copyWith(
-                                    color: colors.verified,
-                                    fontSize: 10.5,
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 3),
                           Text(
-                            res.description(localeCode),
-                            style: textTheme.bodySmall,
-                          ),
-                          const SizedBox(height: 6),
-                          SelectableText(
-                            res.secondaryNumber != null
-                                ? '${res.phoneNumber} / ${res.secondaryNumber}'
-                                : res.phoneNumber,
-                            style: textTheme.titleLarge?.copyWith(
-                              color: res.isPrimarySos
-                                  ? colors.critical
-                                  : colors.primaryAccent,
-                              fontWeight: FontWeight.w800,
+                            res.categoryLabel(localeCode),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textMuted,
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Semantics(
-                      button: true,
-                      label: '${strings.callNow} ${res.phoneNumber}',
-                      child: ElevatedButton.icon(
-                        onPressed: () => _callOrCopy(context, res.phoneNumber),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: res.isPrimarySos
-                              ? colors.critical
-                              : colors.verified,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(88, 48),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow:
+                            GlassDecoration.verifiedButtonShadows(colors),
+                      ),
+                      child: Semantics(
+                        button: true,
+                        label: '${strings.callNow} ${res.phoneNumber}',
+                        child: ElevatedButton.icon(
+                          onPressed: () =>
+                              _callOrCopy(context, res.phoneNumber),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colors.verifiedDeep,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(86, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                          ),
+                          icon: const Icon(LucideIcons.phone, size: 16),
+                          label: Text(strings.callNow),
                         ),
-                        icon: const Icon(LucideIcons.phoneCall, size: 16),
-                        label: Text(strings.callNow),
                       ),
                     ),
                   ],
@@ -156,7 +177,10 @@ class VerifiedResourcesCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               strings.nearbyMapsTitle,
-              style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+              style: textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.textMuted,
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(

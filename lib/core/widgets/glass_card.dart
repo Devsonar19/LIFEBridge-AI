@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
 
-/// Single-blur frosted glass container with layered elevation shadows.
+/// Single-blur frosted glass container matching the Stitch Design System.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(20),
+    this.padding = const EdgeInsets.all(24),
     this.borderRadius = 20,
     this.elevated = false,
     this.tintColor,
@@ -51,7 +51,7 @@ class GlassCard extends StatelessWidget {
         borderRadius: radius,
         child: enableBlur
             ? BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                 child: surface,
               )
             : surface,

@@ -36,11 +36,12 @@ void main() {
       // Core intake controls and 3 demo presets
       expect(find.text('LIFEBridge AI'), findsOneWidget);
       expect(find.text('Analyze Crisis'), findsOneWidget);
-      expect(find.text('Flooded School Street'), findsOneWidget);
-      expect(find.text('Highway Road Accident'), findsOneWidget);
-      expect(find.text('Missing Child Alert'), findsOneWidget);
+      expect(find.text('Flooded Street'), findsOneWidget);
+      expect(find.text('Road Accident'), findsOneWidget);
+      expect(find.text('Missing Person'), findsOneWidget);
 
       // Empty submission validation
+      await tester.ensureVisible(find.text('Analyze Crisis'));
       await tester.tap(find.text('Analyze Crisis'));
       await tester.pump();
       expect(

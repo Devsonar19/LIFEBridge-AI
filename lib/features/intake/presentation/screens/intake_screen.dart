@@ -16,7 +16,7 @@ import 'package:lifebridge_ai/features/triage/bloc/triage_bloc.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_event.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
 
-/// Screen 1: Zero-login multimodal crisis intake with live demo presets.
+/// Screen 1: Zero-login multimodal crisis intake matching the Stitch Design System.
 class IntakeScreen extends StatefulWidget {
   const IntakeScreen({
     super.key,
@@ -204,32 +204,51 @@ class _IntakeScreenState extends State<IntakeScreen> {
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
+    final bool isMobile = MediaQuery.sizeOf(context).width < 600;
     final String? gpsText = (_latitude != null && _longitude != null)
-        ? '${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)}'
+        ? '${_latitude!.toStringAsFixed(4)}°, ${_longitude!.toStringAsFixed(4)}°'
         : null;
     final Duration animDuration =
-        effectiveAnimationDuration(context, const Duration(milliseconds: 240));
+        effectiveAnimationDuration(context, const Duration(milliseconds: 220));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        isMobile ? 14 : 36,
+        20,
+        36,
+      ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          constraints: const BoxConstraints(maxWidth: 896),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
                 widget.strings.heroTitle,
-                style: textTheme.headlineMedium,
+                textAlign: TextAlign.center,
+                style: isMobile
+                    ? textTheme.displaySmall?.copyWith(
+                        fontSize: 28,
+                        height: 1.21,
+                        letterSpacing: widget.strings.isHindi ? 0 : -0.5,
+                      )
+                    : textTheme.displaySmall,
               ).animate().fadeIn(duration: animDuration),
-              const SizedBox(height: 6),
-              Text(
-                widget.strings.heroSubtitle,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.textSecondary,
+              const SizedBox(height: 10),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Text(
+                    widget.strings.heroSubtitle,
+                    textAlign: TextAlign.center,
+                    style: textTheme.bodyLarge?.copyWith(
+                      color: colors.textMuted,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: isMobile ? 24 : 32),
               MultimodalInputCard(
                 strings: widget.strings,
                 textController: _textController,
@@ -265,7 +284,7 @@ class _IntakeScreenState extends State<IntakeScreen> {
                     begin: 0.04,
                     duration: animDuration,
                   ),
-              const SizedBox(height: 24),
+              SizedBox(height: isMobile ? 28 : 36),
               DemoScenarioStrip(
                 strings: widget.strings,
                 onSelect: _applyDemoScenario,

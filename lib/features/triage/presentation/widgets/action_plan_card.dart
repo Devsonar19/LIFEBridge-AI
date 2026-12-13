@@ -4,7 +4,7 @@ import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Interactive checkable action plan split into Do Immediately and Avoid steps.
+/// Interactive checkable Immediate Action Plan split into Do Now and Avoid rows.
 class ActionPlanCard extends StatelessWidget {
   const ActionPlanCard({
     super.key,
@@ -32,45 +32,59 @@ class ActionPlanCard extends StatelessWidget {
 
     return GlassCard(
       enableBlur: false,
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(LucideIcons.listChecks, size: 19, color: colors.verified),
+              Icon(
+                LucideIcons.listChecks,
+                size: 20,
+                color: colors.isDark ? colors.verified : colors.verifiedDeep,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(strings.actionPlanTitle, style: textTheme.titleMedium),
+                child: Text(
+                  strings.actionPlanTitle,
+                  style: textTheme.titleLarge,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Text(
-            strings.doImmediately,
-            style: textTheme.labelLarge?.copyWith(color: colors.verified),
+            strings.doImmediately.toUpperCase(),
+            style: textTheme.labelSmall?.copyWith(
+              color: colors.isDark ? colors.verified : colors.verifiedDeep,
+              letterSpacing: 0.8,
+            ),
           ),
           const SizedBox(height: 8),
           for (int i = 0; i < doSteps.length; i++)
-            _CheckTile(
+            _ActionCheckRow(
               text: doSteps[i],
               checked: checkedDoIndices.contains(i),
-              accentColor: colors.verified,
-              uncheckedIcon: LucideIcons.circleCheck,
+              isAvoid: false,
               onTap: () => onToggleDo(i),
             ),
           if (avoidSteps.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Text(
-              strings.avoidSteps,
-              style: textTheme.labelLarge?.copyWith(color: colors.critical),
+              strings.avoidSteps.toUpperCase(),
+              style: textTheme.labelSmall?.copyWith(
+                color: colors.isDark
+                    ? colors.highUrgency
+                    : colors.onHighUrgencyContainer,
+                letterSpacing: 0.8,
+              ),
             ),
             const SizedBox(height: 8),
             for (int i = 0; i < avoidSteps.length; i++)
-              _CheckTile(
+              _ActionCheckRow(
                 text: avoidSteps[i],
                 checked: checkedAvoidIndices.contains(i),
-                accentColor: colors.critical,
-                uncheckedIcon: LucideIcons.octagonAlert,
+                isAvoid: true,
                 onTap: () => onToggleAvoid(i),
               ),
           ],
@@ -80,25 +94,36 @@ class ActionPlanCard extends StatelessWidget {
   }
 }
 
-class _CheckTile extends StatelessWidget {
-  const _CheckTile({
+class _ActionCheckRow extends StatelessWidget {
+  const _ActionCheckRow({
     required this.text,
     required this.checked,
-    required this.accentColor,
-    required this.uncheckedIcon,
+    required this.isAvoid,
     required this.onTap,
   });
 
   final String text;
   final bool checked;
-  final Color accentColor;
-  final IconData uncheckedIcon;
+  final bool isAvoid;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final TextTheme textTheme = Theme.of(context).textTheme;
+
+    final Color bg = isAvoid
+        ? (colors.isDark
+            ? colors.glassFillElevated
+            : colors.highUrgencyContainer.withValues(alpha: 0.50))
+        : colors.glassFillElevated;
+    final Color border = isAvoid
+        ? colors.highUrgency.withValues(alpha: 0.25)
+        : (checked
+            ? colors.verified.withValues(alpha: 0.45)
+            : colors.glassBorder);
+    final Color checkColor =
+        isAvoid ? colors.highUrgency : colors.verifiedDeep;
 
     return Semantics(
       button: true,
@@ -107,34 +132,42 @@ class _CheckTile extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: checked
-                  ? accentColor.withValues(alpha: 0.1)
-                  : colors.glassFillElevated,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: checked
-                    ? accentColor.withValues(alpha: 0.4)
-                    : colors.glassBorder,
-              ),
+              color: bg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: border),
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    checked ? LucideIcons.squareCheck : uncheckedIcon,
-                    size: 18,
-                    color: accentColor,
+                Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: checked ? checkColor : Colors.transparent,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: checked
+                          ? checkColor
+                          : (isAvoid
+                              ? colors.highUrgency.withValues(alpha: 0.45)
+                              : colors.outline),
+                      width: 1.5,
+                    ),
                   ),
+                  child: checked
+                      ? const Icon(
+                          LucideIcons.check,
+                          size: 13,
+                          color: Colors.white,
+                        )
+                      : null,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     text,

@@ -16,11 +16,13 @@ class VoiceRecorderButton extends StatefulWidget {
     required this.strings,
     required this.onAudioCaptured,
     required this.onError,
+    this.compact = false,
   });
 
   final AppStrings strings;
   final void Function(Uint8List wavBytes, int durationSeconds) onAudioCaptured;
   final void Function(String message) onError;
+  final bool compact;
 
   @override
   State<VoiceRecorderButton> createState() => _VoiceRecorderButtonState();
@@ -110,9 +112,7 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
 
     try {
       await _recorder?.stop();
-    } catch (_) {
-      // Ignore stop errors if stream already closed.
-    }
+    } catch (_) {}
     await _streamSub?.cancel();
     _streamSub = null;
     await _recorder?.dispose();
@@ -134,32 +134,65 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
+    final TextTheme textTheme = Theme.of(context).textTheme;
     final String label = _isRecording
         ? '${widget.strings.stopVoice} (${_elapsedSeconds}s)'
         : widget.strings.recordVoice;
+    final IconData icon = _isRecording ? LucideIcons.square : LucideIcons.mic;
+    final Color iconColor =
+        _isRecording ? colors.critical : colors.primaryAccent;
 
     return Semantics(
       button: true,
       label: label,
-      child: OutlinedButton.icon(
+      child: OutlinedButton(
         onPressed: _toggleRecording,
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 48),
+          minimumSize: const Size(48, 52),
           backgroundColor:
-              _isRecording ? colors.criticalTint : colors.glassFillElevated,
+              _isRecording ? colors.criticalContainer : colors.glassFill,
           foregroundColor:
-              _isRecording ? colors.critical : colors.textPrimary,
+              _isRecording ? colors.onCriticalContainer : colors.textPrimary,
           side: BorderSide(
             color: _isRecording ? colors.critical : colors.glassBorder,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.compact ? 6 : 12,
+            vertical: 10,
+          ),
         ),
-        icon: Icon(
-          _isRecording ? LucideIcons.square : LucideIcons.mic,
-          size: 18,
-          color: _isRecording ? colors.critical : colors.primaryAccent,
-        ),
-        label: Text(label),
+        child: widget.compact
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: 19, color: iconColor),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.labelSmall,
+                  ),
+                ],
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(icon, size: 19, color: iconColor),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelLarge,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

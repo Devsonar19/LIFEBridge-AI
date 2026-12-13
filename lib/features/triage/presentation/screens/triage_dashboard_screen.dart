@@ -22,7 +22,7 @@ import 'package:lifebridge_ai/features/triage/presentation/widgets/verified_reso
 import 'package:lifebridge_ai/features/triage/presentation/widgets/visual_findings_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// Screen 2: Structured Triage & Action Dashboard + Safe Offline Fallback.
+/// Screen 2: Responsive 2-column Triage & Action Dashboard + Safe Offline Fallback.
 class TriageDashboardScreen extends StatelessWidget {
   const TriageDashboardScreen({
     super.key,
@@ -38,7 +38,10 @@ class TriageDashboardScreen extends StatelessWidget {
     return BlocBuilder<TriageBloc, TriageState>(
       builder: (BuildContext context, TriageState state) {
         if (state is TriageLoading) {
-          return _LoadingDashboard(stageIndex: state.stageIndex, strings: strings);
+          return _LoadingDashboard(
+            stageIndex: state.stageIndex,
+            strings: strings,
+          );
         }
         if (state is TriageError) {
           return _OfflineEmergencyFallback(
@@ -83,7 +86,7 @@ class _LoadingDashboard extends StatelessWidget {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
+        constraints: const BoxConstraints(maxWidth: 560),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: GlassCard(
@@ -97,7 +100,7 @@ class _LoadingDashboard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(
                   strings.safetyFooter,
                   textAlign: TextAlign.center,
@@ -133,128 +136,146 @@ class _LoadedDashboard extends StatelessWidget {
     final Duration anim =
         effectiveAnimationDuration(context, const Duration(milliseconds: 220));
 
-    return Column(
+    final Widget leftColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    if (result.isCritical) ...<Widget>[
-                      PinnedSosBanner(strings: strings),
-                      const SizedBox(height: 14),
-                    ],
-                    IncidentSummaryCard(result: result, strings: strings)
-                        .animate()
-                        .fadeIn(duration: anim)
-                        .slideY(begin: 0.04, duration: anim),
-                    const SizedBox(height: 14),
-                    if (result.visualObservations.isNotEmpty ||
-                        imageBytes != null) ...<Widget>[
-                      VisualFindingsCard(
-                        observations: result.visualObservations,
-                        imageBytes: imageBytes,
-                        strings: strings,
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    ActionPlanCard(
-                      doSteps: result.doNowSteps,
-                      avoidSteps: result.avoidSteps,
-                      checkedDoIndices: result.checkedDoIndices,
-                      checkedAvoidIndices: result.checkedAvoidIndices,
-                      strings: strings,
-                      onToggleDo: (int index) => context
-                          .read<TriageBloc>()
-                          .add(TriageDoStepToggled(index)),
-                      onToggleAvoid: (int index) => context
-                          .read<TriageBloc>()
-                          .add(TriageAvoidStepToggled(index)),
-                    ),
-                    if (result.missingInfoPrompts.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 14),
-                      ClarifierChipsBar(
-                        prompts: result.missingInfoPrompts,
-                        strings: strings,
-                        isRefreshing: isRefreshing,
-                        onSubmitClarification: (String text) => context
-                            .read<TriageBloc>()
-                            .add(TriageClarificationSubmitted(text)),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    VerifiedResourcesCard(
-                      resources: result.verifiedResources,
-                      mapsQueries: result.nearbyMapsQueries,
-                      strings: strings,
-                      localeCode: localeCode,
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      '${strings.confidenceLabel}: ${result.confidenceNote}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: colors.textMuted),
-                    ),
+        IncidentSummaryCard(result: result, strings: strings)
+            .animate()
+            .fadeIn(duration: anim)
+            .slideY(begin: 0.04, duration: anim),
+        if (result.visualObservations.isNotEmpty ||
+            imageBytes != null) ...<Widget>[
+          const SizedBox(height: 16),
+          VisualFindingsCard(
+            observations: result.visualObservations,
+            imageBytes: imageBytes,
+            strings: strings,
+          ),
+        ],
+        if (result.missingInfoPrompts.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 16),
+          ClarifierChipsBar(
+            prompts: result.missingInfoPrompts,
+            strings: strings,
+            isRefreshing: isRefreshing,
+            onSubmitClarification: (String text) => context
+                .read<TriageBloc>()
+                .add(TriageClarificationSubmitted(text)),
+          ),
+        ],
+      ],
+    );
+
+    final Widget rightColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        ActionPlanCard(
+          doSteps: result.doNowSteps,
+          avoidSteps: result.avoidSteps,
+          checkedDoIndices: result.checkedDoIndices,
+          checkedAvoidIndices: result.checkedAvoidIndices,
+          strings: strings,
+          onToggleDo: (int index) =>
+              context.read<TriageBloc>().add(TriageDoStepToggled(index)),
+          onToggleAvoid: (int index) =>
+              context.read<TriageBloc>().add(TriageAvoidStepToggled(index)),
+        ),
+        const SizedBox(height: 16),
+        VerifiedResourcesCard(
+          resources: result.verifiedResources,
+          mapsQueries: result.nearbyMapsQueries,
+          strings: strings,
+          localeCode: localeCode,
+        ),
+      ],
+    );
+
+    return Stack(
+      children: <Widget>[
+        SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 112),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1152),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (result.isCritical) ...<Widget>[
+                    PinnedSosBanner(strings: strings),
+                    const SizedBox(height: 18),
                   ],
-                ),
+                  LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints constraints) {
+                      if (constraints.maxWidth >= 900) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(child: leftColumn),
+                            const SizedBox(width: 20),
+                            Expanded(child: rightColumn),
+                          ],
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          leftColumn,
+                          const SizedBox(height: 16),
+                          rightColumn,
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    '${strings.confidenceLabel}: ${result.confidenceNote}',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: colors.textMuted),
+                  ),
+                ],
               ),
             ),
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 14,
+          child: SafeArea(
+            top: false,
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 960),
+                constraints: const BoxConstraints(maxWidth: 448),
                 child: GlassCard(
                   elevated: true,
-                  borderRadius: 18,
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
+                  borderRadius: 20,
+                  padding: const EdgeInsets.all(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: GlassDecoration.primaryButtonShadows(colors),
+                    ),
+                    child: Semantics(
+                      button: true,
+                      label: strings.generateSitRep,
+                      child: ElevatedButton.icon(
+                        onPressed: () => SitRepSheet.show(
+                          context,
+                          result: result,
+                          strings: strings,
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
-                            boxShadow:
-                                GlassDecoration.primaryButtonShadows(colors),
-                          ),
-                          child: Semantics(
-                            button: true,
-                            label: strings.generateSitRep,
-                            child: ElevatedButton.icon(
-                              onPressed: () => SitRepSheet.show(
-                                context,
-                                result: result,
-                                strings: strings,
-                              ),
-                              icon: const Icon(LucideIcons.fileOutput, size: 18),
-                              label: Text(strings.generateSitRep),
-                            ),
                           ),
                         ),
+                        icon: const Icon(LucideIcons.share, size: 18),
+                        label: Text(strings.generateSitRep),
                       ),
-                      const SizedBox(width: 10),
-                      Semantics(
-                        button: true,
-                        label: strings.newReport,
-                        child: OutlinedButton.icon(
-                          onPressed: () => context
-                              .read<TriageBloc>()
-                              .add(const TriageReset()),
-                          icon: const Icon(LucideIcons.rotateCcw, size: 17),
-                          label: Text(strings.newReport),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -285,7 +306,7 @@ class _OfflineEmergencyFallback extends StatelessWidget {
     final TextTheme textTheme = Theme.of(context).textTheme;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 32),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
@@ -293,7 +314,7 @@ class _OfflineEmergencyFallback extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               PinnedSosBanner(strings: strings),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               GlassCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,13 +336,16 @@ class _OfflineEmergencyFallback extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Text(strings.offlineFallbackBody, style: textTheme.bodyMedium),
+                    Text(
+                      strings.offlineFallbackBody,
+                      style: textTheme.bodyMedium,
+                    ),
                     const SizedBox(height: 8),
                     Text(
                       message,
                       style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
@@ -345,7 +369,7 @@ class _OfflineEmergencyFallback extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               VerifiedResourcesCard(
                 resources: resources,
                 mapsQueries: const <String>['nearest hospital', 'police station'],

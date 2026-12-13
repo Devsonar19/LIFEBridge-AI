@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// High-contrast semantic urgency badge (`CRITICAL`, `HIGH`, `MODERATE`, `LOW`).
+/// High-contrast semantic dot badge (`CRITICAL`, `HIGH`, `MODERATE`, `LOW`).
 class UrgencyBadge extends StatelessWidget {
   const UrgencyBadge({
     super.key,
@@ -19,27 +18,32 @@ class UrgencyBadge extends StatelessWidget {
     final AppColors colors = AppColors.of(context);
     final String normalized = urgencyKey.toUpperCase();
 
-    late final Color fg;
-    late final Color bg;
-    late final IconData icon;
+    late final Color dotColor;
+    late final Color textColor;
+    late final Color bgColor;
+    late final Color borderColor;
 
     switch (normalized) {
       case 'CRITICAL':
-        fg = colors.critical;
-        bg = colors.criticalTint;
-        icon = LucideIcons.siren;
+        dotColor = colors.critical;
+        textColor = colors.onCriticalContainer;
+        bgColor = colors.criticalContainer;
+        borderColor = colors.critical.withValues(alpha: 0.28);
       case 'HIGH':
-        fg = colors.highUrgency;
-        bg = colors.highUrgencyTint;
-        icon = LucideIcons.triangleAlert;
+        dotColor = colors.highUrgency;
+        textColor = colors.onHighUrgencyContainer;
+        bgColor = colors.highUrgencyContainer;
+        borderColor = colors.highUrgency.withValues(alpha: 0.28);
       case 'MODERATE':
-        fg = colors.moderate;
-        bg = colors.moderateTint;
-        icon = LucideIcons.circleAlert;
+        dotColor = colors.moderate;
+        textColor = colors.textPrimary;
+        bgColor = colors.moderateTint;
+        borderColor = colors.moderate.withValues(alpha: 0.35);
       default:
-        fg = colors.verified;
-        bg = colors.verifiedTint;
-        icon = LucideIcons.info;
+        dotColor = colors.verified;
+        textColor = colors.onVerifiedContainer;
+        bgColor = colors.verifiedContainer;
+        borderColor = colors.verified.withValues(alpha: 0.28);
     }
 
     final String label = strings.urgencyLabel(normalized);
@@ -47,20 +51,30 @@ class UrgencyBadge extends StatelessWidget {
     return Semantics(
       label: 'Urgency level: $label',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color: bg,
+          color: bgColor,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: fg.withValues(alpha: 0.45)),
+          border: Border.all(color: borderColor),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 14, color: fg),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
             const SizedBox(width: 6),
             Text(
               label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: textColor,
+                    letterSpacing: 0.6,
+                  ),
             ),
           ],
         ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 
-/// Clean atmospheric canvas with soft radial ambient glows for frosted glass cards.
+/// Atmospheric canvas with subtle radial mesh glows matching the Stitch spec.
 class AmbientBackground extends StatelessWidget {
   const AmbientBackground({super.key, required this.child});
 
@@ -16,8 +16,8 @@ class AmbientBackground extends StatelessWidget {
         fit: StackFit.expand,
         children: <Widget>[
           Positioned(
-            top: -160,
-            left: -140,
+            top: -120,
+            left: -100,
             child: IgnorePointer(
               child: Container(
                 width: 460,
@@ -35,8 +35,27 @@ class AmbientBackground extends StatelessWidget {
             ),
           ),
           Positioned(
-            bottom: -180,
+            top: 80,
             right: -120,
+            child: IgnorePointer(
+              child: Container(
+                width: 480,
+                height: 480,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: <Color>[
+                      colors.ambientGlow2,
+                      colors.ambientGlow2.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -160,
+            left: 120,
             child: IgnorePointer(
               child: Container(
                 width: 500,
@@ -45,8 +64,8 @@ class AmbientBackground extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: <Color>[
-                      colors.ambientGlow2,
-                      colors.ambientGlow2.withValues(alpha: 0),
+                      colors.ambientGlow3,
+                      colors.ambientGlow3.withValues(alpha: 0),
                     ],
                   ),
                 ),

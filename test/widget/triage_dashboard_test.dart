@@ -83,8 +83,9 @@ void main() {
       expect(find.byType(PinnedSosBanner), findsOneWidget);
       expect(find.text('Call 112 — National Emergency'), findsOneWidget);
       expect(find.text('AI-Assisted Triage — Verify with Authorities'), findsOneWidget);
-      expect(find.text('AI Visual Observations (Unverified)'), findsOneWidget);
+      expect(find.text('AI Visual Findings'), findsOneWidget);
       expect(find.text('Verified'), findsOneWidget);
+      expect(find.text('Share Situation Report'), findsOneWidget);
       expect(find.text('112'), findsWidgets);
     },
   );

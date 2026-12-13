@@ -1,0 +1,95 @@
+{
+  "country": "IN",
+  "last_audited": "2026-12-13",
+  "resources": [
+    {
+      "id": "NATIONAL_EMERGENCY",
+      "service_name_en": "National Emergency Response (ERSS)",
+      "service_name_hi": "राष्ट्रीय आपातकालीन सेवा (ERSS)",
+      "phone_number": "112",
+      "category_en": "Police / Fire / Medical",
+      "category_hi": "पुलिस / अग्निशमन / चिकित्सा",
+      "description_en": "24x7 pan-India unified emergency helpline for police, fire, and ambulance dispatch.",
+      "description_hi": "पुलिस, अग्निशमन और एम्बुलेंस के लिए 24x7 अखिल भारतीय एकीकृत आपातकालीन हेल्पलाइन।",
+      "is_primary_sos": true
+    },
+    {
+      "id": "MEDICAL_AMBULANCE",
+      "service_name_en": "Emergency Ambulance Service",
+      "service_name_hi": "आपातकालीन एम्बुलेंस सेवा",
+      "phone_number": "108",
+      "category_en": "Medical Emergency",
+      "category_hi": "चिकित्सा आपातकाल",
+      "description_en": "Toll-free emergency ambulance and pre-hospital trauma stabilization support.",
+      "description_hi": "निःशुल्क आपातकालीन एम्बुलेंस और प्राथमिक आघात सहायता।",
+      "is_primary_sos": false
+    },
+    {
+      "id": "DISASTER_MANAGEMENT",
+      "service_name_en": "State / District Disaster Control",
+      "service_name_hi": "राज्य / जिला आपदा नियंत्रण कक्ष",
+      "phone_number": "1070",
+      "secondary_number": "1077",
+      "category_en": "Flood & Natural Disaster",
+      "category_hi": "बाढ़ एवं प्राकृतिक आपदा",
+      "description_en": "State Disaster Management Authority (1070) & District Emergency Operations (1077).",
+      "description_hi": "राज्य आपदा प्रबंधन प्राधिकरण (1070) एवं जिला आपातकालीन संचालन (1077)।",
+      "is_primary_sos": false
+    },
+    {
+      "id": "FIRE_RESCUE",
+      "service_name_en": "Fire & Rescue Services",
+      "service_name_hi": "अग्निशमन एवं बचाव सेवाएं",
+      "phone_number": "101",
+      "category_en": "Fire & Rescue",
+      "category_hi": "अग्निशमन एवं बचाव",
+      "description_en": "Immediate fire suppression, trapped-person rescue, and electrical fire response.",
+      "description_hi": "तत्काल आग बुझाने, फंसे लोगों के बचाव और विद्युत आग सहायता के लिए।",
+      "is_primary_sos": false
+    },
+    {
+      "id": "HIGHWAY_ACCIDENT",
+      "service_name_en": "National Highway Emergency Helpline",
+      "service_name_hi": "राष्ट्रीय राजमार्ग आपातकालीन हेल्पलाइन",
+      "phone_number": "1033",
+      "category_en": "Road & Highway Accident",
+      "category_hi": "सड़क एवं राजमार्ग दुर्घटना",
+      "description_en": "NHAI 24x7 highway patrol, ambulance, and crane/tow assistance on national highways.",
+      "description_hi": "राष्ट्रीय राजमार्गों पर 24x7 हाईवे गश्त, एम्बुलेंस और क्रेन सहायता।",
+      "is_primary_sos": false
+    },
+    {
+      "id": "CHILD_HELPLINE",
+      "service_name_en": "Childline India Emergency",
+      "service_name_hi": "चाइल्डलाइन इंडिया आपातकाल",
+      "phone_number": "1098",
+      "category_en": "Missing / At-Risk Child",
+      "category_hi": "लापता / संकटग्रस्त बच्चा",
+      "description_en": "24x7 emergency outreach service for missing, stranded, or distressed children.",
+      "description_hi": "लापता, फंसे हुए या संकट में बच्चों के लिए 24x7 आपातकालीन सहायता सेवा।",
+      "is_primary_sos": false
+    },
+    {
+      "id": "WOMEN_HELPLINE",
+      "service_name_en": "Women Safety Helpline",
+      "service_name_hi": "महिला सुरक्षा हेल्पलाइन",
+      "phone_number": "1091",
+      "category_en": "Public Safety",
+      "category_hi": "जन सुरक्षा",
+      "description_en": "24x7 police distress helpline dedicated to women's safety and immediate protection.",
+      "description_hi": "महिलाओं की सुरक्षा और तत्काल सहायता के लिए 24x7 पुलिस हेल्पलाइन।",
+      "is_primary_sos": false
+    },
+    {
+      "id": "POLICE",
+      "service_name_en": "Police Control Room",
+      "service_name_hi": "पुलिस नियंत्रण कक्ष",
+      "phone_number": "100",
+      "category_en": "Law & Order",
+      "category_hi": "कानून एवं व्यवस्था",
+      "description_en": "Direct local police control room for urgent public safety and missing-person reports.",
+      "description_hi": "तत्काल जन सुरक्षा और लापता व्यक्ति की रिपोर्ट के लिए स्थानीय पुलिस नियंत्रण कक्ष।",
+      "is_primary_sos": false
+    }
+  ]
+}

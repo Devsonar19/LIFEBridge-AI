@@ -17,6 +17,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 enum DashboardTab { overview, actionPlan, helplines, sitRep }
 
 /// Docked frosted glass navigation rail for desktop/tablet viewports (`>= 640px`).
+/// Uses explicit [FocusTraversalOrder] so keyboard Tab moves from navigation tabs
+/// (`1.0`) to the active main content pane (`2.0`) before secondary actions (`3.0`).
 class DashboardSidePanel extends StatelessWidget {
   const DashboardSidePanel({
     super.key,
@@ -71,172 +73,190 @@ class DashboardSidePanel extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _SideNavTile(
-                    icon: LucideIcons.layoutDashboard,
-                    label: strings.navOverview,
-                    badge: result.visualObservations.isNotEmpty
-                        ? '${result.visualObservations.length}'
-                        : null,
-                    selected: activeTab == DashboardTab.overview,
-                    onTap: () => onSelectTab(DashboardTab.overview),
-                  ),
-                  const SizedBox(height: 8),
-                  _SideNavTile(
-                    icon: LucideIcons.listChecks,
-                    label: strings.navActionPlan,
-                    badge: '$doneCount/$totalDo',
-                    selected: activeTab == DashboardTab.actionPlan,
-                    onTap: () => onSelectTab(DashboardTab.actionPlan),
-                  ),
-                  const SizedBox(height: 8),
-                  _SideNavTile(
-                    icon: LucideIcons.phoneCall,
-                    label: strings.navHelplines,
-                    badge: '${result.verifiedResources.length}',
-                    selected: activeTab == DashboardTab.helplines,
-                    onTap: () => onSelectTab(DashboardTab.helplines),
-                  ),
-                  const SizedBox(height: 8),
-                  _SideNavTile(
-                    icon: LucideIcons.fileText,
-                    label: strings.navSitRep,
-                    selected: activeTab == DashboardTab.sitRep,
-                    onTap: () => onSelectTab(DashboardTab.sitRep),
-                  ),
-                ],
+            child: FocusTraversalOrder(
+              order: const NumericFocusOrder(1.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _SideNavTile(
+                      icon: LucideIcons.layoutDashboard,
+                      label: strings.navOverview,
+                      badge: result.visualObservations.isNotEmpty
+                          ? '${result.visualObservations.length}'
+                          : null,
+                      semanticLabel: result.visualObservations.isNotEmpty
+                          ? '${strings.navOverview}, ${strings.hazardsCount(result.visualObservations.length)}'
+                          : strings.navOverview,
+                      selected: activeTab == DashboardTab.overview,
+                      onTap: () => onSelectTab(DashboardTab.overview),
+                    ),
+                    const SizedBox(height: 8),
+                    _SideNavTile(
+                      icon: LucideIcons.listChecks,
+                      label: strings.navActionPlan,
+                      badge: '$doneCount/$totalDo',
+                      semanticLabel:
+                          '${strings.navActionPlan}, $doneCount of $totalDo',
+                      selected: activeTab == DashboardTab.actionPlan,
+                      onTap: () => onSelectTab(DashboardTab.actionPlan),
+                    ),
+                    const SizedBox(height: 8),
+                    _SideNavTile(
+                      icon: LucideIcons.phoneCall,
+                      label: strings.navHelplines,
+                      badge: '${result.verifiedResources.length}',
+                      semanticLabel:
+                          '${strings.navHelplines}, ${result.verifiedResources.length} ${strings.verifiedBadge}',
+                      selected: activeTab == DashboardTab.helplines,
+                      onTap: () => onSelectTab(DashboardTab.helplines),
+                    ),
+                    const SizedBox(height: 8),
+                    _SideNavTile(
+                      icon: LucideIcons.fileText,
+                      label: strings.navSitRep,
+                      semanticLabel: strings.navSitRep,
+                      selected: activeTab == DashboardTab.sitRep,
+                      onTap: () => onSelectTab(DashboardTab.sitRep),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           const SizedBox(height: 12),
-          if (primaryRes != null) ...<Widget>[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colors.glassFillElevated,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: colors.glassBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          strings.quickSosLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textMuted,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.verifiedContainer,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          strings.verifiedBadge,
-                          style: textTheme.labelSmall?.copyWith(
-                            color: colors.onVerifiedContainer,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+          FocusTraversalOrder(
+            order: const NumericFocusOrder(3.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (primaryRes != null) ...<Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colors.glassFillElevated,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: colors.glassBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Row(
                           children: <Widget>[
-                            Text(
-                              primaryRes.phoneNumber,
-                              style: textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: const <FontFeature>[
-                                  FontFeature.tabularFigures(),
-                                ],
+                            Expanded(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  strings.quickSosLabel,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.textMuted,
+                                  ),
+                                ),
                               ),
                             ),
-                            Text(
-                              primaryRes.serviceName(localeCode),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall,
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.verifiedContainer,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                strings.verifiedBadge,
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: colors.onVerifiedContainer,
+                                  fontSize: 11,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Semantics(
-                        button: true,
-                        label: '${strings.callNow} ${primaryRes.phoneNumber}',
-                        child: ElevatedButton(
-                          onPressed: () => EmergencyLauncher.callOrCopy(
-                            context,
-                            phoneNumber: primaryRes.phoneNumber,
-                            strings: strings,
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: colors.verifiedDeep,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(68, 48),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          child: Text(strings.callNow),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    primaryRes.phoneNumber,
+                                    style: textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                  Text(
+                                    primaryRes.serviceName(localeCode),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Semantics(
+                              button: true,
+                              label:
+                                  '${strings.callNow} ${primaryRes.phoneNumber} (${primaryRes.serviceName(localeCode)})',
+                              excludeSemantics: true,
+                              child: ElevatedButton(
+                                onPressed: () => EmergencyLauncher.callOrCopy(
+                                  context,
+                                  phoneNumber: primaryRes.phoneNumber,
+                                  strings: strings,
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: colors.verifiedDeep,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(68, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                ),
+                                child: Text(strings.callNow),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  const SizedBox(height: 12),
                 ],
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: GlassDecoration.primaryButtonShadows(colors),
-            ),
-            child: Semantics(
-              button: true,
-              label: strings.generateSitRep,
-              child: ElevatedButton.icon(
-                onPressed: () => SitRepSheet.show(
-                  context,
-                  result: result,
-                  strings: strings,
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: GlassDecoration.primaryButtonShadows(colors),
+                  ),
+                  child: ElevatedButton.icon(
+                    onPressed: () => SitRepSheet.show(
+                      context,
+                      result: result,
+                      strings: strings,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    icon: const Icon(LucideIcons.share, size: 17),
+                    label: Text(strings.generateSitRep),
+                  ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      context.read<TriageBloc>().add(const TriageReset()),
+                  icon: const Icon(LucideIcons.rotateCcw, size: 16),
+                  label: Text(strings.newReport),
                 ),
-                icon: const Icon(LucideIcons.share, size: 17),
-                label: Text(strings.generateSitRep),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Semantics(
-            button: true,
-            label: strings.newReport,
-            child: OutlinedButton.icon(
-              onPressed: () =>
-                  context.read<TriageBloc>().add(const TriageReset()),
-              icon: const Icon(LucideIcons.rotateCcw, size: 16),
-              label: Text(strings.newReport),
+              ],
             ),
           ),
         ],
@@ -301,6 +321,7 @@ class _SideNavTile extends StatelessWidget {
   const _SideNavTile({
     required this.icon,
     required this.label,
+    required this.semanticLabel,
     required this.selected,
     required this.onTap,
     this.badge,
@@ -308,6 +329,7 @@ class _SideNavTile extends StatelessWidget {
 
   final IconData icon;
   final String label;
+  final String semanticLabel;
   final bool selected;
   final VoidCallback onTap;
   final String? badge;
@@ -320,7 +342,8 @@ class _SideNavTile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: semanticLabel,
+      excludeSemantics: true,
       child: Material(
         color: selected
             ? colors.primaryAccent.withValues(alpha: 0.14)
@@ -404,9 +427,7 @@ class _MobileTabChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     return Semantics(
-      button: true,
       selected: selected,
-      label: label,
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
         onTap: onTap,
@@ -418,7 +439,9 @@ class _MobileTabChip extends StatelessWidget {
             color: selected ? colors.primaryAccent : colors.glassFill,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? colors.primaryAccent : colors.glassBorder,
+              color: selected
+                  ? colors.primaryAccent
+                  : colors.outline.withValues(alpha: 0.55),
             ),
           ),
           child: Text(

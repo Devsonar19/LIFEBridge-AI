@@ -28,28 +28,29 @@ class UrgencyBadge extends StatelessWidget {
         dotColor = colors.critical;
         textColor = colors.onCriticalContainer;
         bgColor = colors.criticalContainer;
-        borderColor = colors.critical.withValues(alpha: 0.28);
+        borderColor = colors.critical.withValues(alpha: 0.35);
       case 'HIGH':
         dotColor = colors.highUrgency;
         textColor = colors.onHighUrgencyContainer;
         bgColor = colors.highUrgencyContainer;
-        borderColor = colors.highUrgency.withValues(alpha: 0.28);
+        borderColor = colors.highUrgency.withValues(alpha: 0.35);
       case 'MODERATE':
         dotColor = colors.moderate;
         textColor = colors.textPrimary;
         bgColor = colors.moderateTint;
-        borderColor = colors.moderate.withValues(alpha: 0.35);
+        borderColor = colors.moderate.withValues(alpha: 0.45);
       default:
         dotColor = colors.verified;
         textColor = colors.onVerifiedContainer;
         bgColor = colors.verifiedContainer;
-        borderColor = colors.verified.withValues(alpha: 0.28);
+        borderColor = colors.verified.withValues(alpha: 0.35);
     }
 
     final String label = strings.urgencyLabel(normalized);
 
     return Semantics(
-      label: 'Urgency level: $label',
+      label: strings.urgencySemantic(label),
+      excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(

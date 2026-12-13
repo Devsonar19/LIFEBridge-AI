@@ -38,6 +38,7 @@ class LifeBridgeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final HistoryRepository resolvedHistoryRepo =
         historyRepository ?? HistoryRepository();
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return MultiBlocProvider(
       providers: <BlocProvider<dynamic>>[
@@ -67,6 +68,9 @@ class LifeBridgeApp extends StatelessWidget {
             theme: AppTheme.light(localeCode: uiState.localeCode),
             darkTheme: AppTheme.dark(localeCode: uiState.localeCode),
             themeMode: uiState.themeMode,
+            themeAnimationDuration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
             home: _AppShell(uiState: uiState),
           );
         },
@@ -150,7 +154,7 @@ class _StickyGlassHeader extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           decoration: BoxDecoration(
-            color: colors.canvas.withValues(alpha: colors.isDark ? 0.75 : 0.80),
+            color: colors.canvas.withValues(alpha: colors.isDark ? 0.78 : 0.85),
             border: Border(
               bottom: BorderSide(color: colors.glassBorder),
             ),
@@ -161,7 +165,7 @@ class _StickyGlassHeader extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 10,
+                  vertical: 8,
                 ),
                 child: Row(
                   children: <Widget>[
@@ -175,54 +179,85 @@ class _StickyGlassHeader extends StatelessWidget {
                               _CircleGlassIconButton(
                                 icon: LucideIcons.arrowLeft,
                                 tooltip: strings.backToIntakeTooltip,
-                                semanticLabel: strings.backToIntakeTooltip,
                                 onPressed: () => context
                                     .read<TriageBloc>()
                                     .add(const TriageReset()),
                               ),
                               const SizedBox(width: 10),
-                            ] else ...<Widget>[
-                              InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () => context
-                                    .read<TriageBloc>()
-                                    .add(const TriageReset()),
-                                child: Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: colors.primaryAccent
-                                        .withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: colors.primaryAccent
-                                          .withValues(alpha: 0.2),
+                              Flexible(
+                                child: Semantics(
+                                  header: true,
+                                  child: Text(
+                                    strings.appName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  child: Icon(
-                                    LucideIcons.shieldPlus,
-                                    size: 19,
-                                    color: colors.primaryAccent,
+                                ),
+                              ),
+                            ] else
+                              Flexible(
+                                child: Semantics(
+                                  button: true,
+                                  label: strings.homeButtonLabel,
+                                  excludeSemantics: true,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(14),
+                                    onTap: () => context
+                                        .read<TriageBloc>()
+                                        .add(const TriageReset()),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minHeight: 48,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 4,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: <Widget>[
+                                            Container(
+                                              width: 36,
+                                              height: 36,
+                                              decoration: BoxDecoration(
+                                                color: colors.primaryAccent
+                                                    .withValues(alpha: 0.12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: colors.primaryAccent
+                                                      .withValues(alpha: 0.25),
+                                                ),
+                                              ),
+                                              child: Icon(
+                                                LucideIcons.shieldPlus,
+                                                size: 19,
+                                                color: colors.primaryAccent,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Flexible(
+                                              child: Text(
+                                                strings.appName,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: textTheme.titleLarge
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 10),
-                            ],
-                            Flexible(
-                              child: GestureDetector(
-                                onTap: () => context
-                                    .read<TriageBloc>()
-                                    .add(const TriageReset()),
-                                child: Text(
-                                  strings.appName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -230,6 +265,7 @@ class _StickyGlassHeader extends StatelessWidget {
                     const SizedBox(width: 8),
                     _LanguageGlassPill(
                       isHindi: uiState.isHindi,
+                      semanticLabel: strings.switchLanguageLabel,
                       onToggle: () =>
                           context.read<ThemeLocaleCubit>().toggleLocale(),
                     ),
@@ -238,10 +274,9 @@ class _StickyGlassHeader extends StatelessWidget {
                       icon: uiState.isDark
                           ? LucideIcons.sun
                           : LucideIcons.moon,
-                      tooltip: uiState.isDark ? 'Light mode' : 'Dark mode',
-                      semanticLabel: uiState.isDark
-                          ? 'Switch to Clean White light theme'
-                          : 'Switch to Deep Dark theme',
+                      tooltip: uiState.isDark
+                          ? strings.lightModeTooltip
+                          : strings.darkModeTooltip,
                       onPressed: () =>
                           context.read<ThemeLocaleCubit>().toggleTheme(),
                     ),
@@ -251,7 +286,6 @@ class _StickyGlassHeader extends StatelessWidget {
                           _CircleGlassIconButton(
                         icon: LucideIcons.history,
                         tooltip: strings.historyTitle,
-                        semanticLabel: strings.historyTitle,
                         onPressed: () =>
                             Scaffold.of(scaffoldCtx).openEndDrawer(),
                       ),
@@ -270,10 +304,12 @@ class _StickyGlassHeader extends StatelessWidget {
 class _LanguageGlassPill extends StatelessWidget {
   const _LanguageGlassPill({
     required this.isHindi,
+    required this.semanticLabel,
     required this.onToggle,
   });
 
   final bool isHindi;
+  final String semanticLabel;
   final VoidCallback onToggle;
 
   @override
@@ -283,17 +319,18 @@ class _LanguageGlassPill extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: isHindi
-          ? 'Switch language to English'
-          : 'Switch language to Hindi',
+      label: semanticLabel,
+      excludeSemantics: true,
       child: Material(
         color: colors.glassFill,
-        shape: StadiumBorder(side: BorderSide(color: colors.glassBorder)),
+        shape: StadiumBorder(
+          side: BorderSide(color: colors.outline.withValues(alpha: 0.55)),
+        ),
         child: InkWell(
           onTap: onToggle,
           customBorder: const StadiumBorder(),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
@@ -332,36 +369,26 @@ class _CircleGlassIconButton extends StatelessWidget {
   const _CircleGlassIconButton({
     required this.icon,
     required this.tooltip,
-    required this.semanticLabel,
     required this.onPressed,
   });
 
   final IconData icon;
   final String tooltip;
-  final String semanticLabel;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: colors.glassFill,
-          shape: CircleBorder(side: BorderSide(color: colors.glassBorder)),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(icon, size: 20, color: colors.textPrimary),
-            ),
-          ),
-        ),
+    return Material(
+      color: colors.glassFill,
+      shape: CircleBorder(
+        side: BorderSide(color: colors.outline.withValues(alpha: 0.55)),
+      ),
+      child: IconButton(
+        onPressed: onPressed,
+        tooltip: tooltip,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: Icon(icon, size: 20, color: colors.textPrimary),
       ),
     );
   }

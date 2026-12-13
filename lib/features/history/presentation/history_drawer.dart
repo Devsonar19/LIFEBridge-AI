@@ -46,7 +46,13 @@ class HistoryDrawer extends StatelessWidget {
                   Icon(LucideIcons.history, color: colors.primaryAccent),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(strings.historyTitle, style: textTheme.titleLarge),
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        strings.historyTitle,
+                        style: textTheme.titleLarge,
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () => context.read<HistoryCubit>().clearAll(),
@@ -78,66 +84,97 @@ class HistoryDrawer extends StatelessWidget {
                             .format(item.createdAt);
                         final Color dotColor =
                             _urgencyColor(colors, item.urgencyLevel);
+                        final String urgencyText =
+                            strings.urgencyLabel(item.urgencyLevel.key);
 
                         return GlassCard(
                           padding: EdgeInsets.zero,
                           borderRadius: 14,
                           enableBlur: false,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              onSelectIncident(item);
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.all(12),
-                              child: Row(
-                                children: <Widget>[
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      color: dotColor,
-                                      shape: BoxShape.circle,
+                          child: Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: Semantics(
+                                  button: true,
+                                  label:
+                                      '${item.title}, $urgencyText, ${item.id}',
+                                  excludeSemantics: true,
+                                  child: InkWell(
+                                    borderRadius: const BorderRadius.horizontal(
+                                      left: Radius.circular(14),
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: <Widget>[
-                                        Text(
-                                          item.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: textTheme.labelLarge,
+                                    onTap: () {
+                                      Navigator.of(context).pop();
+                                      onSelectIncident(item);
+                                    },
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minHeight: 56,
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          12,
+                                          10,
+                                          4,
+                                          10,
                                         ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          '${item.id} • $dateStr',
-                                          style: textTheme.bodySmall,
+                                        child: Row(
+                                          children: <Widget>[
+                                            Container(
+                                              width: 10,
+                                              height: 10,
+                                              decoration: BoxDecoration(
+                                                color: dotColor,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: <Widget>[
+                                                  Text(
+                                                    item.title,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: textTheme.labelLarge,
+                                                  ),
+                                                  const SizedBox(height: 2),
+                                                  Text(
+                                                    '$urgencyText • $dateStr',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: textTheme.bodySmall,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  Semantics(
-                                    button: true,
-                                    label: 'Delete ${item.title}',
-                                    child: IconButton(
-                                      onPressed: () => context
-                                          .read<HistoryCubit>()
-                                          .deleteIncident(item.id),
-                                      icon: Icon(
-                                        LucideIcons.trash2,
-                                        size: 16,
-                                        color: colors.textMuted,
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
+                              IconButton(
+                                onPressed: () => context
+                                    .read<HistoryCubit>()
+                                    .deleteIncident(item.id),
+                                tooltip: strings.deleteIncidentLabel(item.title),
+                                constraints: const BoxConstraints(
+                                  minWidth: 48,
+                                  minHeight: 48,
+                                ),
+                                icon: Icon(
+                                  LucideIcons.trash2,
+                                  size: 17,
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         );
                       },

@@ -40,9 +40,12 @@ class VisualFindingsCard extends StatelessWidget {
               Icon(LucideIcons.eye, size: 19, color: colors.primaryAccent),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  strings.visualFindingsHeader,
-                  style: textTheme.titleLarge,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    strings.visualFindingsHeader,
+                    style: textTheme.titleLarge,
+                  ),
                 ),
               ),
               if (observations.isNotEmpty)
@@ -55,7 +58,7 @@ class VisualFindingsCard extends StatelessWidget {
                     color: colors.highUrgencyContainer,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: colors.highUrgency.withValues(alpha: 0.25),
+                      color: colors.highUrgency.withValues(alpha: 0.35),
                     ),
                   ),
                   child: Text(
@@ -93,6 +96,7 @@ class VisualFindingsCard extends StatelessWidget {
                           width: sideBySide ? 168 : double.infinity,
                           height: 144,
                           fit: BoxFit.cover,
+                          semanticLabel: strings.uploadedPhotoSemantic,
                         ),
                       ),
                     )

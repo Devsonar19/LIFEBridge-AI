@@ -45,19 +45,25 @@ class ActionPlanCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  strings.actionPlanTitle,
-                  style: textTheme.titleLarge,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    strings.actionPlanTitle,
+                    style: textTheme.titleLarge,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Text(
-            strings.doImmediately.toUpperCase(),
-            style: textTheme.labelSmall?.copyWith(
-              color: colors.isDark ? colors.verified : colors.verifiedDeep,
-              letterSpacing: 0.8,
+          Semantics(
+            header: true,
+            child: Text(
+              strings.doImmediately.toUpperCase(),
+              style: textTheme.labelSmall?.copyWith(
+                color: colors.isDark ? colors.verified : colors.verifiedDeep,
+                letterSpacing: 0.8,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -70,13 +76,16 @@ class ActionPlanCard extends StatelessWidget {
             ),
           if (avoidSteps.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
-            Text(
-              strings.avoidSteps.toUpperCase(),
-              style: textTheme.labelSmall?.copyWith(
-                color: colors.isDark
-                    ? colors.highUrgency
-                    : colors.onHighUrgencyContainer,
-                letterSpacing: 0.8,
+            Semantics(
+              header: true,
+              child: Text(
+                strings.avoidSteps.toUpperCase(),
+                style: textTheme.labelSmall?.copyWith(
+                  color: colors.isDark
+                      ? colors.highUrgency
+                      : colors.onHighUrgencyContainer,
+                  letterSpacing: 0.8,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -115,20 +124,25 @@ class _ActionCheckRow extends StatelessWidget {
     final Color bg = isAvoid
         ? (colors.isDark
             ? colors.glassFillElevated
-            : colors.highUrgencyContainer.withValues(alpha: 0.50))
+            : colors.highUrgencyContainer.withValues(alpha: 0.55))
         : colors.glassFillElevated;
     final Color border = isAvoid
-        ? colors.highUrgency.withValues(alpha: 0.25)
+        ? colors.highUrgency.withValues(alpha: 0.45)
         : (checked
-            ? colors.verified.withValues(alpha: 0.45)
+            ? colors.verified.withValues(alpha: 0.65)
             : colors.glassBorder);
-    final Color checkColor =
-        isAvoid ? colors.highUrgency : colors.verifiedDeep;
+    final Color checkBg = isAvoid
+        ? colors.criticalDeep
+        : (colors.isDark ? colors.verified : colors.verifiedDeep);
+    final Color checkIconColor = isAvoid
+        ? Colors.white
+        : (colors.isDark ? colors.onPrimaryAccent : Colors.white);
 
     return Semantics(
       button: true,
       checked: checked,
       label: text,
+      excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: InkWell(
@@ -145,25 +159,21 @@ class _ActionCheckRow extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 Container(
-                  width: 20,
-                  height: 20,
+                  width: 22,
+                  height: 22,
                   decoration: BoxDecoration(
-                    color: checked ? checkColor : Colors.transparent,
+                    color: checked ? checkBg : Colors.transparent,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: checked
-                          ? checkColor
-                          : (isAvoid
-                              ? colors.highUrgency.withValues(alpha: 0.45)
-                              : colors.outline),
-                      width: 1.5,
+                      color: checked ? checkBg : colors.outline,
+                      width: 1.75,
                     ),
                   ),
                   child: checked
-                      ? const Icon(
+                      ? Icon(
                           LucideIcons.check,
-                          size: 13,
-                          color: Colors.white,
+                          size: 14,
+                          color: checkIconColor,
                         )
                       : null,
                 ),

@@ -64,13 +64,19 @@ class _ClarifierChipsBarState extends State<ClarifierChipsBar> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(LucideIcons.messageSquarePlus,
-                  size: 18, color: colors.primaryAccent),
+              Icon(
+                LucideIcons.messageSquarePlus,
+                size: 18,
+                color: colors.primaryAccent,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  widget.strings.missingInfoTitle,
-                  style: textTheme.titleMedium,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    widget.strings.missingInfoTitle,
+                    style: textTheme.titleMedium,
+                  ),
                 ),
               ),
             ],
@@ -82,25 +88,28 @@ class _ClarifierChipsBarState extends State<ClarifierChipsBar> {
             children: widget.prompts.map((String prompt) {
               final bool isSelected = _selectedPrompt == prompt;
               return Semantics(
-                button: true,
-                label: prompt,
-                child: ActionChip(
-                  onPressed: widget.isRefreshing
-                      ? null
-                      : () => _selectPrompt(prompt),
-                  backgroundColor: isSelected
-                      ? colors.primaryAccent.withValues(alpha: 0.16)
-                      : colors.glassFillElevated,
-                  side: BorderSide(
-                    color: isSelected
-                        ? colors.primaryAccent
-                        : colors.glassBorder,
-                  ),
-                  label: Text(
-                    prompt,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
+                selected: isSelected,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: ActionChip(
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onPressed: widget.isRefreshing
+                        ? null
+                        : () => _selectPrompt(prompt),
+                    backgroundColor: isSelected
+                        ? colors.primaryAccent.withValues(alpha: 0.14)
+                        : colors.glassFillElevated,
+                    side: BorderSide(
+                      color: isSelected
+                          ? colors.primaryAccent
+                          : colors.outline.withValues(alpha: 0.55),
+                    ),
+                    label: Text(
+                      prompt,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -117,12 +126,14 @@ class _ClarifierChipsBarState extends State<ClarifierChipsBar> {
                     decoration: BoxDecoration(
                       color: colors.glassFillElevated,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: colors.glassBorder),
+                      border: Border.all(
+                        color: colors.outline.withValues(alpha: 0.55),
+                      ),
                     ),
                     child: TextField(
                       controller: _controller,
                       decoration: InputDecoration(
-                        hintText: widget.strings.clarificationHint,
+                        labelText: widget.strings.clarificationHint,
                         border: InputBorder.none,
                       ),
                     ),

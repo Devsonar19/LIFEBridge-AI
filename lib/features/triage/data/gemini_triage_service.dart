@@ -24,41 +24,48 @@ class GeminiTriageService {
     TriageParser? parser,
     String? apiKey,
     String? modelName,
+    String? proxyUrl,
   })  : _client = httpClient ?? http.Client(),
         _parser = parser ?? const TriageParser(),
         _apiKey = apiKey ?? EnvConfig.geminiApiKey,
-        _modelName = modelName ?? EnvConfig.geminiModel;
+        _modelName = modelName ?? EnvConfig.geminiModel,
+        _proxyUrl = proxyUrl ?? EnvConfig.geminiProxyUrl;
 
   final http.Client _client;
   final TriageParser _parser;
   final String _apiKey;
   final String _modelName;
+  final String _proxyUrl;
 
   static const Duration _timeout = Duration(seconds: 35);
 
   Future<TriageResult> analyzeCrisis(CrisisInput input) async {
-    if (_apiKey.trim().isEmpty) {
+    final bool hasProxy = _proxyUrl.trim().isNotEmpty;
+    if (!hasProxy && _apiKey.trim().isEmpty) {
       throw const GeminiTriageException(
         'Missing GEMINI_API_KEY. Pass --dart-define=GEMINI_API_KEY=...',
         isMissingKey: true,
       );
     }
 
-    final Uri endpoint = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$_modelName:generateContent',
-    );
+    final Uri endpoint = hasProxy
+        ? Uri.parse(_proxyUrl.trim())
+        : Uri.parse(
+            'https://generativelanguage.googleapis.com/v1beta/models/$_modelName:generateContent',
+          );
 
     final Map<String, dynamic> payload = _buildRequestBody(input);
+    final Map<String, String> headers = <String, String>{
+      'Content-Type': 'application/json',
+      if (!hasProxy) 'x-goog-api-key': _apiKey,
+    };
 
     final http.Response response;
     try {
       response = await _client
           .post(
             endpoint,
-            headers: <String, String>{
-              'Content-Type': 'application/json',
-              'x-goog-api-key': _apiKey,
-            },
+            headers: headers,
             body: jsonEncode(payload),
           )
           .timeout(_timeout);

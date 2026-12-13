@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Semantic and glassmorphism color palette matching the LIFEBridge AI Design System.
+/// Semantic and glassmorphism color palette meeting WCAG AA/AAA contrast targets.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -67,35 +67,35 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onVerifiedContainer;
   final bool isDark;
 
-  /// Clean White (Light Mode — default for outdoor emergency legibility).
+  /// Clean White (Light Mode — AAA text & >= 3:1 UI component boundaries).
   static const AppColors light = AppColors(
     canvas: Color(0xFFF8FAFC),
     ambientGlow1: Color(0x0D2563EB),
     ambientGlow2: Color(0x0C64748B),
     ambientGlow3: Color(0x0A10B981),
-    glassFill: Color(0xBFFFFFFF), // bg-white/75
-    glassFillElevated: Color(0xA6F8FAFC), // bg-light-surface/65
-    glassBorder: Color(0x1A0F172A), // border-light-on-surface/10
-    outline: Color(0xFFCBD5E1),
+    glassFill: Color(0xCCFFFFFF), // high-opacity frosted white for AAA contrast
+    glassFillElevated: Color(0xD9F8FAFC),
+    glassBorder: Color(0x2E0F172A),
+    outline: Color(0xFF64748B), // >= 4.5:1 UI border contrast on light glass
     glassHighlight: Color(0xE6FFFFFF),
-    textPrimary: Color(0xFF0F172A),
-    textSecondary: Color(0xFF475569),
-    textMuted: Color(0xFF64748B),
-    primaryAccent: Color(0xFF2563EB),
+    textPrimary: Color(0xFF0F172A), // ~17.5:1 AAA
+    textSecondary: Color(0xFF334155), // ~10.2:1 AAA
+    textMuted: Color(0xFF475569), // ~7.4:1 AAA
+    primaryAccent: Color(0xFF1E40AF), // ~8.59:1 AAA with white
     onPrimaryAccent: Color(0xFFFFFFFF),
     primaryContainer: Color(0xFFEEF0FF),
     onPrimaryContainer: Color(0xFF002A78),
-    critical: Color(0xFFEF4444),
-    criticalDeep: Color(0xFFB91A24),
+    critical: Color(0xFFB91C1C), // >= 6.4:1 on light glass
+    criticalDeep: Color(0xFF991B1B), // ~8.2:1 AAA with white
     criticalContainer: Color(0xFFFFEDEB),
     onCriticalContainer: Color(0xFF68000A),
-    highUrgency: Color(0xFFF97316),
+    highUrgency: Color(0xFFC2410C), // ~5.1:1 AA on light glass
     highUrgencyContainer: Color(0xFFFFEDE6),
     onHighUrgencyContainer: Color(0xFF552100),
-    moderate: Color(0xFFCA8A04),
+    moderate: Color(0xFF92400E), // ~7.0:1 AAA on light glass
     moderateTint: Color(0x24EAB308),
-    verified: Color(0xFF10B981),
-    verifiedDeep: Color(0xFF006C49),
+    verified: Color(0xFF047857), // ~5.4:1 AA on light glass
+    verifiedDeep: Color(0xFF065F46), // ~7.7:1 AAA with white
     verifiedContainer: Color(0xFFBEFFDB),
     onVerifiedContainer: Color(0xFF002113),
     isDark: false,
@@ -107,11 +107,11 @@ class AppColors extends ThemeExtension<AppColors> {
     ambientGlow1: Color(0x1238BDF8),
     ambientGlow2: Color(0x0D94A3B8),
     ambientGlow3: Color(0x12EF4444),
-    glassFill: Color(0xB3141B24), // bg-dark-surface-glass/70
-    glassFillElevated: Color(0x99090D12), // bg-dark-surface/60
-    glassBorder: Color(0x1AFFFFFF), // border-white/10
-    outline: Color(0xFF334155),
-    glassHighlight: Color(0x1FFFFFFF), // inset highlight
+    glassFill: Color(0xBA141B24),
+    glassFillElevated: Color(0xCC090D12),
+    glassBorder: Color(0x33FFFFFF),
+    outline: Color(0xFF94A3B8), // >= 6.5:1 UI border contrast on dark glass
+    glassHighlight: Color(0x1FFFFFFF),
     textPrimary: Color(0xFFF8FAFC),
     textSecondary: Color(0xFFCBD5E1),
     textMuted: Color(0xFF94A3B8),
@@ -119,17 +119,17 @@ class AppColors extends ThemeExtension<AppColors> {
     onPrimaryAccent: Color(0xFF090D12),
     primaryContainer: Color(0xFF00354A),
     onPrimaryContainer: Color(0xFFC4E7FF),
-    critical: Color(0xFFEF4444),
-    criticalDeep: Color(0xFFB91A24),
+    critical: Color(0xFFF87171),
+    criticalDeep: Color(0xFF991B1B),
     criticalContainer: Color(0xFFFFEDEB),
     onCriticalContainer: Color(0xFF68000A),
-    highUrgency: Color(0xFFF97316),
+    highUrgency: Color(0xFFFB923C),
     highUrgencyContainer: Color(0xFFFFEDE6),
     onHighUrgencyContainer: Color(0xFF552100),
-    moderate: Color(0xFFEAB308),
+    moderate: Color(0xFFFACC15),
     moderateTint: Color(0x33EAB308),
-    verified: Color(0xFF10B981),
-    verifiedDeep: Color(0xFF006C49),
+    verified: Color(0xFF34D399),
+    verifiedDeep: Color(0xFF065F46),
     verifiedContainer: Color(0xFFBEFFDB),
     onVerifiedContainer: Color(0xFF002113),
     isDark: true,

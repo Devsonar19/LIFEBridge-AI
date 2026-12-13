@@ -79,6 +79,7 @@ class _LoadingDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final String status = switch (stageIndex) {
       0 => strings.analyzingStep1,
       1 => strings.analyzingStep2,
@@ -94,12 +95,27 @@ class _LoadingDashboard extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                CircularProgressIndicator(color: colors.primaryAccent),
+                if (reduceMotion)
+                  Icon(
+                    LucideIcons.hourglass,
+                    size: 28,
+                    color: colors.primaryAccent,
+                    semanticLabel: strings.loadingProgressLabel,
+                  )
+                else
+                  CircularProgressIndicator(
+                    color: colors.primaryAccent,
+                    semanticsLabel: strings.loadingProgressLabel,
+                  ),
                 const SizedBox(height: 18),
-                Text(
-                  status,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
+                Semantics(
+                  liveRegion: true,
+                  container: true,
+                  child: Text(
+                    status,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -141,8 +157,16 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
   Widget _buildActivePane() {
     final TriageResult result = widget.result;
     final AppStrings strings = widget.strings;
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Duration anim =
         effectiveAnimationDuration(context, const Duration(milliseconds: 180));
+
+    Widget wrapMotion(Widget child, {bool slide = false}) {
+      if (reduceMotion) return child;
+      return slide
+          ? child.animate().fadeIn(duration: anim).slideY(begin: 0.03, duration: anim)
+          : child.animate().fadeIn(duration: anim);
+    }
 
     switch (_activeTab) {
       case DashboardTab.overview:
@@ -151,10 +175,10 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              IncidentSummaryCard(result: result, strings: strings)
-                  .animate()
-                  .fadeIn(duration: anim)
-                  .slideY(begin: 0.03, duration: anim),
+              wrapMotion(
+                IncidentSummaryCard(result: result, strings: strings),
+                slide: true,
+              ),
               if (result.visualObservations.isNotEmpty ||
                   widget.imageBytes != null) ...<Widget>[
                 const SizedBox(height: 16),
@@ -181,36 +205,42 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
       case DashboardTab.actionPlan:
         return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 16),
-          child: ActionPlanCard(
-            doSteps: result.doNowSteps,
-            avoidSteps: result.avoidSteps,
-            checkedDoIndices: result.checkedDoIndices,
-            checkedAvoidIndices: result.checkedAvoidIndices,
-            strings: strings,
-            onToggleDo: (int index) =>
-                context.read<TriageBloc>().add(TriageDoStepToggled(index)),
-            onToggleAvoid: (int index) =>
-                context.read<TriageBloc>().add(TriageAvoidStepToggled(index)),
-          ).animate().fadeIn(duration: anim),
+          child: wrapMotion(
+            ActionPlanCard(
+              doSteps: result.doNowSteps,
+              avoidSteps: result.avoidSteps,
+              checkedDoIndices: result.checkedDoIndices,
+              checkedAvoidIndices: result.checkedAvoidIndices,
+              strings: strings,
+              onToggleDo: (int index) =>
+                  context.read<TriageBloc>().add(TriageDoStepToggled(index)),
+              onToggleAvoid: (int index) =>
+                  context.read<TriageBloc>().add(TriageAvoidStepToggled(index)),
+            ),
+          ),
         );
       case DashboardTab.helplines:
         return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 16),
-          child: VerifiedResourcesCard(
-            resources: result.verifiedResources,
-            mapsQueries: result.nearbyMapsQueries,
-            strings: strings,
-            localeCode: widget.localeCode,
-          ).animate().fadeIn(duration: anim),
+          child: wrapMotion(
+            VerifiedResourcesCard(
+              resources: result.verifiedResources,
+              mapsQueries: result.nearbyMapsQueries,
+              strings: strings,
+              localeCode: widget.localeCode,
+            ),
+          ),
         );
       case DashboardTab.sitRep:
         return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 16),
-          child: EmbeddedSitRepCard(
-            result: result,
-            strings: strings,
-            localeCode: widget.localeCode,
-          ).animate().fadeIn(duration: anim),
+          child: wrapMotion(
+            EmbeddedSitRepCard(
+              result: result,
+              strings: strings,
+              localeCode: widget.localeCode,
+            ),
+          ),
         );
     }
   }
@@ -239,23 +269,31 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                     if (constraints.maxWidth >= 640) {
                       final double panelWidth =
                           constraints.maxWidth >= 980 ? 312 : 244;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          SizedBox(
-                            width: panelWidth,
-                            child: DashboardSidePanel(
-                              result: result,
-                              strings: strings,
-                              localeCode: widget.localeCode,
-                              activeTab: _activeTab,
-                              onSelectTab: (DashboardTab tab) =>
-                                  setState(() => _activeTab = tab),
+                      return FocusTraversalGroup(
+                        policy: OrderedTraversalPolicy(),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            SizedBox(
+                              width: panelWidth,
+                              child: DashboardSidePanel(
+                                result: result,
+                                strings: strings,
+                                localeCode: widget.localeCode,
+                                activeTab: _activeTab,
+                                onSelectTab: (DashboardTab tab) =>
+                                    setState(() => _activeTab = tab),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(child: _buildActivePane()),
-                        ],
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: FocusTraversalOrder(
+                                order: const NumericFocusOrder(2.0),
+                                child: _buildActivePane(),
+                              ),
+                            ),
+                          ],
+                        ),
                       );
                     }
 
@@ -282,21 +320,17 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                               boxShadow:
                                   GlassDecoration.primaryButtonShadows(colors),
                             ),
-                            child: Semantics(
-                              button: true,
-                              label: strings.generateSitRep,
-                              child: ElevatedButton.icon(
-                                onPressed: () => SitRepSheet.show(
-                                  context,
-                                  result: result,
-                                  strings: strings,
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(48),
-                                ),
-                                icon: const Icon(LucideIcons.share, size: 18),
-                                label: Text(strings.generateSitRep),
+                            child: ElevatedButton.icon(
+                              onPressed: () => SitRepSheet.show(
+                                context,
+                                result: result,
+                                strings: strings,
                               ),
+                              style: ElevatedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                              ),
+                              icon: const Icon(LucideIcons.share, size: 18),
+                              label: Text(strings.generateSitRep),
                             ),
                           ),
                         ),

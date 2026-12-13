@@ -37,9 +37,12 @@ class VerifiedResourcesCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Expanded(
-                child: Text(
-                  strings.verifiedResourcesTitle,
-                  style: textTheme.titleLarge,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    strings.verifiedResourcesTitle,
+                    style: textTheme.titleLarge,
+                  ),
                 ),
               ),
               Container(
@@ -51,7 +54,7 @@ class VerifiedResourcesCard extends StatelessWidget {
                   color: colors.verifiedContainer,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: colors.verified.withValues(alpha: 0.28),
+                    color: colors.verified.withValues(alpha: 0.35),
                   ),
                 ),
                 child: Row(
@@ -132,7 +135,9 @@ class VerifiedResourcesCard extends StatelessWidget {
                       ),
                       child: Semantics(
                         button: true,
-                        label: '${strings.callNow} ${res.phoneNumber}',
+                        label:
+                            '${strings.callNow} ${res.phoneNumber} (${res.serviceName(localeCode)})',
+                        excludeSemantics: true,
                         child: ElevatedButton.icon(
                           onPressed: () => EmergencyLauncher.callOrCopy(
                             context,
@@ -156,11 +161,14 @@ class VerifiedResourcesCard extends StatelessWidget {
             ),
           if (mapsQueries.isNotEmpty) ...<Widget>[
             const SizedBox(height: 8),
-            Text(
-              strings.nearbyMapsTitle,
-              style: textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.textMuted,
+            Semantics(
+              header: true,
+              child: Text(
+                strings.nearbyMapsTitle,
+                style: textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colors.textMuted,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -171,7 +179,8 @@ class VerifiedResourcesCard extends StatelessWidget {
                   .map(
                     (String query) => Semantics(
                       button: true,
-                      label: 'Find $query on Google Maps',
+                      label: strings.findOnMapsLabel(query),
+                      excludeSemantics: true,
                       child: OutlinedButton.icon(
                         onPressed: () => EmergencyLauncher.openMapsSearch(
                           context,

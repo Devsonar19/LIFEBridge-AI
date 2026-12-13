@@ -9,6 +9,7 @@ import 'package:lifebridge_ai/features/triage/bloc/triage_bloc.dart';
 import 'package:lifebridge_ai/features/triage/bloc/triage_event.dart';
 import 'package:lifebridge_ai/features/triage/data/gemini_triage_service.dart';
 import 'package:lifebridge_ai/features/triage/data/verified_resource_repository.dart';
+import 'package:lifebridge_ai/features/triage/domain/models/crisis_input.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/verified_resource.dart';
 import 'package:lifebridge_ai/features/triage/presentation/screens/triage_dashboard_screen.dart';
@@ -113,6 +114,40 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       expect(find.text('Copy for WhatsApp / SMS'), findsOneWidget);
       expect(find.text('Export PDF'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'TriageDashboardScreen renders OfflineEmergencyFallback with 112 and Retry on TriageError',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        BlocProvider<TriageBloc>(
+          create: (_) => TriageBloc(
+            triageService: GeminiTriageService(apiKey: ''),
+            resourceRepository: VerifiedResourceRepository(),
+          )..add(const TriageSubmitted(
+              CrisisInput(text: 'Need emergency help'),
+            )),
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: Scaffold(
+              body: TriageDashboardScreen(
+                strings: AppStrings.ofLocale('en'),
+                localeCode: 'en',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PinnedSosBanner), findsOneWidget);
+      expect(
+        find.text('AI Analysis Unavailable — Safe Emergency Fallback'),
+        findsOneWidget,
+      );
+      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('112'), findsWidgets);
     },
   );
 }

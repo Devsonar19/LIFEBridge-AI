@@ -1,5 +1,8 @@
 # LIFEBridge AI — Turning Real-World Crises into Structured Action
 
+[![Launch Live App](https://img.shields.io/badge/Launch_Live_App-LIFEBridge_AI-2563EB?style=for-the-badge&logo=render&logoColor=white)](https://lifebridge-ai-3d0j.onrender.com/)
+
+**Live Web App:** [Open LIFEBridge AI on Render](https://lifebridge-ai-3d0j.onrender.com/)  
 **Vertical:** Crisis Response, Emergency Triage & Public Safety Assistance  
 **Platform:** Responsive Flutter Web & Mobile (Android/iOS)  
 **AI Engine:** Google Gemini Multimodal API (`gemini-2.5-flash` via strict JSON schema)
@@ -93,7 +96,7 @@ flutter build web --release --dart-define=GEMINI_API_KEY=YOUR_KEY_HERE
 
 ---
 
-## 6. Key Assumptions & Demo Link
+## 6. Key Assumptions & Live Deployment
 - Verified emergency numbers target **India** (`112`, `108`, `1070`, `1077`, `101`, `1033`, `1098`, `1091`, `100`).
 - Browser voice recording requires `localhost` or HTTPS; audio file upload and text/photo intake remain available on restricted browsers.
-- **External Demo Video:** _Add YouTube / Loom / Drive demo URL before final submission._
+- **Production Live Link:** [https://lifebridge-ai-3d0j.onrender.com/](https://lifebridge-ai-3d0j.onrender.com/) (served over HTTPS via Docker + hardened Nginx [`Dockerfile`](Dockerfile)).

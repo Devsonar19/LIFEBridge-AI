@@ -221,8 +221,57 @@ class _IntakeScreenState extends State<IntakeScreen> {
     final String? gpsText = (_latitude != null && _longitude != null)
         ? '${_latitude!.toStringAsFixed(4)}°, ${_longitude!.toStringAsFixed(4)}°'
         : null;
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Duration animDuration =
         effectiveAnimationDuration(context, const Duration(milliseconds: 220));
+
+    final Widget heading = Semantics(
+      header: true,
+      child: Text(
+        widget.strings.heroTitle,
+        textAlign: TextAlign.center,
+        style: isMobile
+            ? textTheme.displaySmall?.copyWith(
+                fontSize: 28,
+                height: 1.21,
+                letterSpacing: widget.strings.isHindi ? 0 : -0.5,
+              )
+            : textTheme.displaySmall,
+      ),
+    );
+
+    final Widget inputCard = MultimodalInputCard(
+      strings: widget.strings,
+      textController: _textController,
+      imageBytes: _imageBytes,
+      audioBytes: _audioBytes,
+      audioDurationSeconds: _audioDurationSeconds,
+      gpsCoordinates: gpsText,
+      isLocatingGps: _isLocating,
+      onPickImage: _pickImage,
+      onRemoveImage: () => setState(() {
+        _imageBytes = null;
+        _imageMimeType = null;
+      }),
+      onAudioCaptured: (Uint8List wav, int duration) => setState(() {
+        _audioBytes = wav;
+        _audioMimeType = 'audio/wav';
+        _audioDurationSeconds = duration;
+      }),
+      onPickAudioFile: _pickAudioFile,
+      onRemoveAudio: () => setState(() {
+        _audioBytes = null;
+        _audioMimeType = null;
+        _audioDurationSeconds = null;
+      }),
+      onAttachGps: _attachGps,
+      onRemoveGps: () => setState(() {
+        _latitude = null;
+        _longitude = null;
+      }),
+      onAnalyze: _submitCrisis,
+      onMessage: _showNotice,
+    );
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -237,20 +286,10 @@ class _IntakeScreenState extends State<IntakeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(
-                  widget.strings.heroTitle,
-                  textAlign: TextAlign.center,
-                  style: isMobile
-                      ? textTheme.displaySmall?.copyWith(
-                          fontSize: 28,
-                          height: 1.21,
-                          letterSpacing: widget.strings.isHindi ? 0 : -0.5,
-                        )
-                      : textTheme.displaySmall,
-                ),
-              ).animate().fadeIn(duration: animDuration),
+              if (reduceMotion)
+                heading
+              else
+                heading.animate().fadeIn(duration: animDuration),
               const SizedBox(height: 10),
               Center(
                 child: ConstrainedBox(
@@ -265,41 +304,13 @@ class _IntakeScreenState extends State<IntakeScreen> {
                 ),
               ),
               SizedBox(height: isMobile ? 24 : 32),
-              MultimodalInputCard(
-                strings: widget.strings,
-                textController: _textController,
-                imageBytes: _imageBytes,
-                audioBytes: _audioBytes,
-                audioDurationSeconds: _audioDurationSeconds,
-                gpsCoordinates: gpsText,
-                isLocatingGps: _isLocating,
-                onPickImage: _pickImage,
-                onRemoveImage: () => setState(() {
-                  _imageBytes = null;
-                  _imageMimeType = null;
-                }),
-                onAudioCaptured: (Uint8List wav, int duration) => setState(() {
-                  _audioBytes = wav;
-                  _audioMimeType = 'audio/wav';
-                  _audioDurationSeconds = duration;
-                }),
-                onPickAudioFile: _pickAudioFile,
-                onRemoveAudio: () => setState(() {
-                  _audioBytes = null;
-                  _audioMimeType = null;
-                  _audioDurationSeconds = null;
-                }),
-                onAttachGps: _attachGps,
-                onRemoveGps: () => setState(() {
-                  _latitude = null;
-                  _longitude = null;
-                }),
-                onAnalyze: _submitCrisis,
-                onMessage: _showNotice,
-              ).animate().fadeIn(duration: animDuration).slideY(
-                    begin: 0.04,
-                    duration: animDuration,
-                  ),
+              if (reduceMotion)
+                inputCard
+              else
+                inputCard
+                    .animate()
+                    .fadeIn(duration: animDuration)
+                    .slideY(begin: 0.04, duration: animDuration),
               SizedBox(height: isMobile ? 28 : 36),
               DemoScenarioStrip(
                 strings: widget.strings,

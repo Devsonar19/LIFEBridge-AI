@@ -139,22 +139,24 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
         ? '${widget.strings.stopVoice} (${_elapsedSeconds}s)'
         : widget.strings.recordVoice;
     final IconData icon = _isRecording ? LucideIcons.square : LucideIcons.mic;
+    final Color fgColor =
+        _isRecording ? colors.onCriticalContainer : colors.textPrimary;
     final Color iconColor =
-        _isRecording ? colors.critical : colors.primaryAccent;
+        _isRecording ? colors.onCriticalContainer : colors.primaryAccent;
 
     return Semantics(
-      button: true,
-      label: label,
+      liveRegion: _isRecording,
       child: OutlinedButton(
         onPressed: _toggleRecording,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 52),
           backgroundColor:
               _isRecording ? colors.criticalContainer : colors.glassFill,
-          foregroundColor:
-              _isRecording ? colors.onCriticalContainer : colors.textPrimary,
+          foregroundColor: fgColor,
           side: BorderSide(
-            color: _isRecording ? colors.critical : colors.glassBorder,
+            color: _isRecording
+                ? colors.criticalDeep
+                : colors.outline.withValues(alpha: 0.65),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -174,7 +176,7 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall,
+                    style: textTheme.labelSmall?.copyWith(color: fgColor),
                   ),
                 ],
               )
@@ -188,7 +190,7 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.labelLarge,
+                      style: textTheme.labelLarge?.copyWith(color: fgColor),
                     ),
                   ),
                 ],

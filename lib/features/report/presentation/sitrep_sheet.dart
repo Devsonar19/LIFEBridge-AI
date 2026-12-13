@@ -4,7 +4,7 @@ import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
-import 'package:lifebridge_ai/features/report/services/pdf_export_service.dart';
+import 'package:lifebridge_ai/features/report/services/sitrep_exporter.dart';
 import 'package:lifebridge_ai/features/report/services/sitrep_formatter.dart';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -15,21 +15,28 @@ class SitRepSheet extends StatelessWidget {
     super.key,
     required this.result,
     required this.strings,
+    this.exporter = const PdfSitRepExporter(),
   });
 
   final TriageResult result;
   final AppStrings strings;
+  final SitRepExporter exporter;
 
   static Future<void> show(
     BuildContext context, {
     required TriageResult result,
     required AppStrings strings,
+    SitRepExporter exporter = const PdfSitRepExporter(),
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => SitRepSheet(result: result, strings: strings),
+      builder: (_) => SitRepSheet(
+        result: result,
+        strings: strings,
+        exporter: exporter,
+      ),
     );
   }
 
@@ -60,18 +67,22 @@ class SitRepSheet extends StatelessWidget {
                       Icon(LucideIcons.fileText, color: colors.primaryAccent),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
-                          strings.sitRepTitle,
-                          style: textTheme.titleLarge,
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            strings.sitRepTitle,
+                            style: textTheme.titleLarge,
+                          ),
                         ),
                       ),
-                      Semantics(
-                        button: true,
-                        label: 'Close SitRep',
-                        child: IconButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(LucideIcons.x),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        tooltip: strings.closeSitRepLabel,
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
+                        icon: const Icon(LucideIcons.x),
                       ),
                     ],
                   ),
@@ -122,7 +133,7 @@ class SitRepSheet extends StatelessWidget {
                         ),
                       ),
                       OutlinedButton.icon(
-                        onPressed: () => PdfExportService.exportSitRep(result),
+                        onPressed: () => exporter.export(result),
                         icon: const Icon(LucideIcons.download, size: 18),
                         label: Text(strings.exportPdf),
                       ),

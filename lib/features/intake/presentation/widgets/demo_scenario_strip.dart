@@ -30,10 +30,13 @@ class DemoScenarioStrip extends StatelessWidget {
           spacing: 8,
           runSpacing: 4,
           children: <Widget>[
-            Text(
-              strings.demoStripTitle,
-              style: textTheme.labelLarge?.copyWith(
-                color: colors.textSecondary,
+            Semantics(
+              header: true,
+              child: Text(
+                strings.demoStripTitle,
+                style: textTheme.labelLarge?.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
             ),
             Text(
@@ -115,8 +118,8 @@ class _ScenarioCard extends StatelessWidget {
     late final Color iconFg;
     switch (scenario.tone) {
       case ScenarioBadgeTone.primary:
-        iconBg = colors.primaryAccent.withValues(alpha: 0.12);
-        iconFg = colors.primaryAccent;
+        iconBg = colors.primaryContainer;
+        iconFg = colors.onPrimaryContainer;
       case ScenarioBadgeTone.urgency:
         iconBg = colors.highUrgencyContainer;
         iconFg = colors.onHighUrgencyContainer;
@@ -128,6 +131,7 @@ class _ScenarioCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$title: $subtitle',
+      excludeSemantics: true,
       child: GlassCard(
         padding: EdgeInsets.zero,
         borderRadius: 20,

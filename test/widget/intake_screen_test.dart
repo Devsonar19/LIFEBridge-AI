@@ -54,12 +54,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('संकट का विश्लेषण करें'), findsOneWidget);
 
-      // Toggle Light -> Dark theme
-      final Finder themeButton = find.byTooltip('Dark mode');
+      // Toggle Light -> Dark theme (bilingual tooltip in HI mode)
+      final Finder themeButton = find.byTooltip('डार्क मोड');
       expect(themeButton, findsOneWidget);
       await tester.tap(themeButton);
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Light mode'), findsOneWidget);
+      expect(find.byTooltip('लाइट मोड'), findsOneWidget);
     },
   );
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/app_typography.dart';
 
-/// Builds accessible Clean White (Light) and Deep Dark [ThemeData].
+/// Builds accessible Clean White (Light) and Deep Dark [ThemeData] with 48dp hit targets.
 class AppTheme {
   AppTheme._();
 
@@ -29,14 +29,15 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       scaffoldBackgroundColor: colors.canvas,
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: colors.primaryAccent,
         onPrimary: colors.onPrimaryAccent,
-        secondary: colors.verified,
+        secondary: colors.verifiedDeep,
         onSecondary: Colors.white,
-        error: colors.critical,
+        error: colors.criticalDeep,
         onError: Colors.white,
         surface: colors.glassFillElevated,
         onSurface: colors.textPrimary,
@@ -46,6 +47,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
           backgroundColor: colors.primaryAccent,
           foregroundColor: colors.onPrimaryAccent,
           elevation: 0,
@@ -58,17 +60,27 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
           foregroundColor: colors.textPrimary,
-          side: BorderSide(color: colors.glassBorder),
+          side: BorderSide(color: colors.outline.withValues(alpha: 0.65)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
           textStyle: textTheme.labelLarge,
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          foregroundColor: colors.primaryAccent,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size(48, 48),
+          tapTargetSize: MaterialTapTargetSize.padded,
           foregroundColor: colors.textPrimary,
         ),
       ),

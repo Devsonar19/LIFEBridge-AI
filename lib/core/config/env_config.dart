@@ -11,6 +11,11 @@ class EnvConfig {
     defaultValue: 'gemini-2.5-flash',
   );
 
-  /// Whether a non-empty Gemini API key is configured.
-  static bool get hasApiKey => geminiApiKey.trim().isNotEmpty;
+  /// Optional proxy endpoint (`--dart-define=GEMINI_PROXY_URL=...`) for
+  /// server-side key injection in production web deployments.
+  static const String geminiProxyUrl = String.fromEnvironment('GEMINI_PROXY_URL');
+
+  /// Whether a non-empty Gemini API key or proxy endpoint is configured.
+  static bool get hasApiKey =>
+      geminiApiKey.trim().isNotEmpty || geminiProxyUrl.trim().isNotEmpty;
 }

@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:lifebridge_ai/features/triage/domain/models/triage_result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists analyzed incidents locally via `shared_preferences` (no accounts/DB).
+/// Persists analyzed incidents locally via `shared_preferences` with an
+/// in-memory cache to avoid redundant JSON decoding on frequent updates.
 class HistoryRepository {
   HistoryRepository({this.prefs});
 
@@ -11,27 +12,31 @@ class HistoryRepository {
   static const int _maxEntries = 25;
 
   SharedPreferences? prefs;
+  List<TriageResult>? _cache;
 
   Future<SharedPreferences> _getPrefs() async {
     return prefs ??= await SharedPreferences.getInstance();
   }
 
   Future<List<TriageResult>> loadHistory() async {
-    final SharedPreferences prefs = await _getPrefs();
-    final String? raw = prefs.getString(_storageKey);
+    if (_cache != null) return _cache!;
+    final SharedPreferences resolvedPrefs = await _getPrefs();
+    final String? raw = resolvedPrefs.getString(_storageKey);
     if (raw == null || raw.isEmpty) {
-      return const <TriageResult>[];
+      return _cache = const <TriageResult>[];
     }
 
     try {
       final dynamic decoded = jsonDecode(raw);
-      if (decoded is! List<dynamic>) return const <TriageResult>[];
-      return decoded
+      if (decoded is! List<dynamic>) {
+        return _cache = const <TriageResult>[];
+      }
+      return _cache = decoded
           .whereType<Map<String, dynamic>>()
           .map(TriageResult.fromPersistedJson)
           .toList(growable: false);
     } catch (_) {
-      return const <TriageResult>[];
+      return _cache = const <TriageResult>[];
     }
   }
 
@@ -54,14 +59,16 @@ class HistoryRepository {
   }
 
   Future<void> clearAll() async {
-    final SharedPreferences prefs = await _getPrefs();
-    await prefs.remove(_storageKey);
+    _cache = const <TriageResult>[];
+    final SharedPreferences resolvedPrefs = await _getPrefs();
+    await resolvedPrefs.remove(_storageKey);
   }
 
   Future<void> _persist(List<TriageResult> items) async {
-    final SharedPreferences prefs = await _getPrefs();
+    _cache = items;
+    final SharedPreferences resolvedPrefs = await _getPrefs();
     final String encoded =
         jsonEncode(items.map((TriageResult e) => e.toJson()).toList());
-    await prefs.setString(_storageKey, encoded);
+    await resolvedPrefs.setString(_storageKey, encoded);
   }
 }

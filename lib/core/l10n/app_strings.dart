@@ -111,6 +111,37 @@ class AppStrings {
   String get navSitRep => isHindi ? 'स्थिति रिपोर्ट' : 'Situation Report';
   String get quickSosLabel => isHindi ? 'त्वरित आपातकालीन कॉल' : 'Quick Emergency Dial';
 
+  // Bilingual Accessibility / Semantics strings
+  String get homeButtonLabel => isHindi
+      ? 'LIFEBridge AI मुख्य पृष्ठ पर जाएं'
+      : 'Go to LIFEBridge AI home';
+  String get switchToLightLabel => isHindi
+      ? 'साफ़ सफ़ेद लाइट थीम पर जाएं'
+      : 'Switch to Clean White light theme';
+  String get switchToDarkLabel => isHindi
+      ? 'डीप डार्क थीम पर जाएं'
+      : 'Switch to Deep Dark theme';
+  String get lightModeTooltip => isHindi ? 'लाइट मोड' : 'Light mode';
+  String get darkModeTooltip => isHindi ? 'डार्क मोड' : 'Dark mode';
+  String get switchLanguageLabel => isHindi
+      ? 'भाषा अंग्रेज़ी में बदलें'
+      : 'Switch language to Hindi';
+  String urgencySemantic(String label) =>
+      isHindi ? 'तात्कालिकता स्तर: $label' : 'Urgency level: $label';
+  String deleteIncidentLabel(String title) =>
+      isHindi ? '$title हटाएं' : 'Delete $title';
+  String get removeImageLabel => isHindi ? 'फ़ोटो हटाएं' : 'Remove uploaded photo';
+  String removeAttachmentLabel(String item) =>
+      isHindi ? '$item हटाएं' : 'Remove $item';
+  String get uploadedPhotoSemantic =>
+      isHindi ? 'अपलोड की गई संकट फ़ोटो' : 'Uploaded emergency photo preview';
+  String get closeSitRepLabel =>
+      isHindi ? 'स्थिति रिपोर्ट बंद करें' : 'Close Situation Report';
+  String findOnMapsLabel(String query) =>
+      isHindi ? 'Google Maps पर $query खोजें' : 'Find $query on Google Maps';
+  String get loadingProgressLabel =>
+      isHindi ? 'आपातकालीन विश्लेषण प्रगति पर है' : 'Emergency triage analysis in progress';
+
   String get sitRepTitle =>
       isHindi ? 'स्थिति रिपोर्ट (SitRep)' : 'Situation Report (SitRep)';
   String get copyWhatsApp =>

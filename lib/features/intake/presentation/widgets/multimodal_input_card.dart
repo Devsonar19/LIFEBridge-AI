@@ -5,6 +5,7 @@ import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
 import 'package:lifebridge_ai/core/theme/glass_decoration.dart';
 import 'package:lifebridge_ai/core/utils/input_sanitizer.dart';
+import 'package:lifebridge_ai/core/widgets/animated_press_scale.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/core/widgets/tactile_glass_button.dart';
 import 'package:lifebridge_ai/features/intake/presentation/widgets/voice_recorder_button.dart';
@@ -62,24 +63,27 @@ class MultimodalInputCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: GlassDecoration.surface(
-              colors,
-              radius: 16,
-              elevated: true,
-              borderColor: colors.outline.withValues(alpha: 0.45),
-            ),
-            child: TextField(
-              controller: textController,
-              maxLines: 6,
-              minLines: compactButtons ? 3 : 4,
-              maxLength: InputSanitizer.maxTextLength,
-              style: textTheme.bodyLarge,
-              decoration: InputDecoration(
-                hintText: strings.inputHint,
-                border: InputBorder.none,
-                counterText: '',
+          TextField(
+            controller: textController,
+            maxLines: 6,
+            minLines: compactButtons ? 3 : 4,
+            maxLength: InputSanitizer.maxTextLength,
+            style: textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: strings.inputHint,
+              counterText: '',
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 4,
+                vertical: 10,
+              ),
+              border: UnderlineInputBorder(
+                borderSide: BorderSide(color: colors.glassBorder),
+              ),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: colors.glassBorder),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: colors.primaryAccent, width: 1.8),
               ),
             ),
           ),
@@ -170,21 +174,37 @@ class MultimodalInputCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: GlassDecoration.primaryButtonShadows(colors),
-            ),
-            child: ElevatedButton.icon(
-              onPressed: onAnalyze,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+          AnimatedPressScale(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: GlassDecoration.primaryButtonShadows(colors),
+              ),
+              child: ElevatedButton(
+                onPressed: onAnalyze,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    const Icon(LucideIcons.sparkles, size: 19),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        strings.analyzeCrisis,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(LucideIcons.arrowRight, size: 18),
+                  ],
                 ),
               ),
-              icon: const Icon(LucideIcons.sparkles, size: 19),
-              label: Text(strings.analyzeCrisis),
             ),
           ),
         ],

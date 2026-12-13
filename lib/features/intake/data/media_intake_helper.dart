@@ -45,12 +45,13 @@ class MediaIntakeHelper {
 
   final ImagePicker _imagePicker;
 
-  /// Picks an image from gallery/file picker and compresses it to `<= 1024px` JPEG.
-  Future<PickedMediaResult?> pickAndCompressImage(AppStrings strings) async {
+  /// Picks an image from camera or gallery/file picker and compresses it to `<= 1024px` JPEG.
+  Future<PickedMediaResult?> pickAndCompressImage(
+    AppStrings strings, {
+    ImageSource source = ImageSource.gallery,
+  }) async {
     try {
-      final XFile? file = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-      );
+      final XFile? file = await _imagePicker.pickImage(source: source);
       if (file == null) return null;
       final Uint8List raw = await file.readAsBytes();
       final Uint8List compressed = ImageCompressor.compressToJpeg(raw);

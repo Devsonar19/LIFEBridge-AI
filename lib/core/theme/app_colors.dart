@@ -67,60 +67,60 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onVerifiedContainer;
   final bool isDark;
 
-  /// Clean White (Light Mode — AAA text & >= 3:1 UI component boundaries).
+  /// Warm Alabaster (Light Mode — AAA text & >= 3:1 UI component boundaries).
   static const AppColors light = AppColors(
-    canvas: Color(0xFFF8FAFC),
-    ambientGlow1: Color(0x0D2563EB),
-    ambientGlow2: Color(0x0C64748B),
-    ambientGlow3: Color(0x0A10B981),
-    glassFill: Color(0xCCFFFFFF), // high-opacity frosted white for AAA contrast
-    glassFillElevated: Color(0xD9F8FAFC),
-    glassBorder: Color(0x2E0F172A),
-    outline: Color(0xFF64748B), // >= 4.5:1 UI border contrast on light glass
+    canvas: Color(0xFFFDFBF7),
+    ambientGlow1: Color(0x1AF97316),
+    ambientGlow2: Color(0x14D97706),
+    ambientGlow3: Color(0x0DEF4444),
+    glassFill: Color(0xCCFFFDF9), // frosted warm alabaster for AAA contrast
+    glassFillElevated: Color(0xE6FFFDF9),
+    glassBorder: Color(0x261C1917),
+    outline: Color(0xFF78716C), // >= 4.5:1 warm stone border contrast
     glassHighlight: Color(0xE6FFFFFF),
-    textPrimary: Color(0xFF0F172A), // ~17.5:1 AAA
-    textSecondary: Color(0xFF334155), // ~10.2:1 AAA
-    textMuted: Color(0xFF475569), // ~7.4:1 AAA
-    primaryAccent: Color(0xFF1E40AF), // ~8.59:1 AAA with white
+    textPrimary: Color(0xFF1C1917), // ~17.2:1 AAA
+    textSecondary: Color(0xFF44403C), // ~10.1:1 AAA
+    textMuted: Color(0xFF57534E), // ~7.5:1 AAA
+    primaryAccent: Color(0xFFC2410C), // ~5.2:1 AA with white
     onPrimaryAccent: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFEEF0FF),
-    onPrimaryContainer: Color(0xFF002A78),
+    primaryContainer: Color(0xFFFFEDD5),
+    onPrimaryContainer: Color(0xFF7C2D12),
     critical: Color(0xFFB91C1C), // >= 6.4:1 on light glass
     criticalDeep: Color(0xFF991B1B), // ~8.2:1 AAA with white
     criticalContainer: Color(0xFFFFEDEB),
     onCriticalContainer: Color(0xFF68000A),
-    highUrgency: Color(0xFFC2410C), // ~5.1:1 AA on light glass
+    highUrgency: Color(0xFFC2410C), // ~5.2:1 AA on light glass
     highUrgencyContainer: Color(0xFFFFEDE6),
     onHighUrgencyContainer: Color(0xFF552100),
     moderate: Color(0xFF92400E), // ~7.0:1 AAA on light glass
     moderateTint: Color(0x24EAB308),
     verified: Color(0xFF047857), // ~5.4:1 AA on light glass
-    verifiedDeep: Color(0xFF065F46), // ~7.7:1 AAA with white
+    verifiedDeep: Color(0xFF006C49), // ~6.6:1 AA with white
     verifiedContainer: Color(0xFFBEFFDB),
     onVerifiedContainer: Color(0xFF002113),
     isDark: false,
   );
 
-  /// Deep Dark Mode (obsidian canvas for low-light / power-outage scenarios).
+  /// Warm Obsidian (Dark Mode — low-light / power-outage scenarios).
   static const AppColors dark = AppColors(
-    canvas: Color(0xFF090D12),
-    ambientGlow1: Color(0x1238BDF8),
-    ambientGlow2: Color(0x0D94A3B8),
-    ambientGlow3: Color(0x12EF4444),
-    glassFill: Color(0xBA141B24),
-    glassFillElevated: Color(0xCC090D12),
-    glassBorder: Color(0x33FFFFFF),
-    outline: Color(0xFF94A3B8), // >= 6.5:1 UI border contrast on dark glass
-    glassHighlight: Color(0x1FFFFFFF),
-    textPrimary: Color(0xFFF8FAFC),
-    textSecondary: Color(0xFFCBD5E1),
-    textMuted: Color(0xFF94A3B8),
-    primaryAccent: Color(0xFF38BDF8),
-    onPrimaryAccent: Color(0xFF090D12),
-    primaryContainer: Color(0xFF00354A),
-    onPrimaryContainer: Color(0xFFC4E7FF),
+    canvas: Color(0xFF120F0D),
+    ambientGlow1: Color(0x1FFB923C),
+    ambientGlow2: Color(0x12F59E0B),
+    ambientGlow3: Color(0x14EF4444),
+    glassFill: Color(0xB81E1916),
+    glassFillElevated: Color(0xD928211D),
+    glassBorder: Color(0x26FFFFFF),
+    outline: Color(0xFFA8A29E), // >= 7.0:1 UI border contrast on dark glass
+    glassHighlight: Color(0x24FFFFFF),
+    textPrimary: Color(0xFFFAF7F2),
+    textSecondary: Color(0xFFD6D3D1),
+    textMuted: Color(0xFFA8A29E),
+    primaryAccent: Color(0xFFFB923C),
+    onPrimaryAccent: Color(0xFF120F0D), // ~8.5:1 AAA
+    primaryContainer: Color(0xFF431407),
+    onPrimaryContainer: Color(0xFFFED7AA),
     critical: Color(0xFFF87171),
-    criticalDeep: Color(0xFF991B1B),
+    criticalDeep: Color(0xFFB91A24),
     criticalContainer: Color(0xFFFFEDEB),
     onCriticalContainer: Color(0xFF68000A),
     highUrgency: Color(0xFFFB923C),
@@ -129,7 +129,7 @@ class AppColors extends ThemeExtension<AppColors> {
     moderate: Color(0xFFFACC15),
     moderateTint: Color(0x33EAB308),
     verified: Color(0xFF34D399),
-    verifiedDeep: Color(0xFF065F46),
+    verifiedDeep: Color(0xFF006C49),
     verifiedContainer: Color(0xFFBEFFDB),
     onVerifiedContainer: Color(0xFF002113),
     isDark: true,

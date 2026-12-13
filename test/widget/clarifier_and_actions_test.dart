@@ -126,8 +126,7 @@ void main() {
 
         expect(find.text(strings.analyzingStep2), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        expect(find.byIcon(Icons.hourglass_top), findsOneWidget);
-        expect(find.byIcon(LucideIcons.hourglass), findsOneWidget);
+        expect(find.byIcon(LucideIcons.hourglass), findsNWidgets(2));
       },
     );
   });

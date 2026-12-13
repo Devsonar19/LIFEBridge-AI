@@ -9,20 +9,20 @@ class GlassDecoration {
     if (colors.isDark) {
       return const <BoxShadow>[
         BoxShadow(
-          color: Color(0xA6000000),
-          blurRadius: 44,
-          spreadRadius: -12,
-          offset: Offset(0, 20),
+          color: Color(0xB3000000),
+          blurRadius: 54,
+          spreadRadius: -14,
+          offset: Offset(0, 24),
         ),
       ];
     }
     return const <BoxShadow>[
-      BoxShadow(color: Color(0x0A0F172A), blurRadius: 6, offset: Offset(0, 2)),
+      BoxShadow(color: Color(0x0A1C1917), blurRadius: 6, offset: Offset(0, 2)),
       BoxShadow(
-        color: Color(0x140F172A),
-        blurRadius: 40,
-        spreadRadius: -12,
-        offset: Offset(0, 18),
+        color: Color(0x181C1917),
+        blurRadius: 50,
+        spreadRadius: -15,
+        offset: Offset(0, 20),
       ),
     ];
   }

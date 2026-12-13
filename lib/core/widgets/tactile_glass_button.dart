@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
+import 'package:lifebridge_ai/core/widgets/animated_press_scale.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Shared responsive frosted-glass action button used in multimodal intake.
 class TactileGlassButton extends StatelessWidget {
@@ -54,7 +56,7 @@ class TactileGlassButton extends StatelessWidget {
 
     final Widget leading = isLoading
         ? (reduceMotion
-              ? Icon(Icons.hourglass_top, size: 18, color: effectiveIcon)
+              ? Icon(LucideIcons.hourglass, size: 18, color: effectiveIcon)
               : const SizedBox(
                   width: 18,
                   height: 18,
@@ -62,50 +64,55 @@ class TactileGlassButton extends StatelessWidget {
                 ))
         : Icon(icon, size: 19, color: effectiveIcon);
 
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(48, 52),
-        backgroundColor: backgroundColor ?? colors.glassFill,
-        foregroundColor: effectiveFg,
-        side: BorderSide(
-          color: borderColor ?? colors.outline.withValues(alpha: 0.65),
+    return AnimatedPressScale(
+      enabled: onTap != null,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 52),
+          backgroundColor: backgroundColor ?? colors.glassFill,
+          foregroundColor: effectiveFg,
+          side: BorderSide(
+            color: borderColor ?? colors.outline.withValues(alpha: 0.65),
+          ),
+          shape: compact
+              ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))
+              : const StadiumBorder(),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? 6 : 14,
+            vertical: 10,
+          ),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 6 : 12,
-          vertical: 10,
-        ),
-      ),
-      child: compact
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                leading,
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(color: effectiveFg),
-                ),
-              ],
-            )
-          : Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                leading,
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
+        child: compact
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  leading,
+                  const SizedBox(height: 4),
+                  Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelLarge?.copyWith(color: effectiveFg),
+                    style: textTheme.labelSmall?.copyWith(color: effectiveFg),
                   ),
-                ),
-              ],
-            ),
+                ],
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  leading,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelLarge?.copyWith(color: effectiveFg),
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

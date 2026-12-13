@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifebridge_ai/core/l10n/app_strings.dart';
 import 'package:lifebridge_ai/core/theme/app_colors.dart';
+import 'package:lifebridge_ai/core/widgets/animated_press_scale.dart';
 import 'package:lifebridge_ai/core/widgets/glass_card.dart';
 import 'package:lifebridge_ai/features/intake/data/demo_scenarios.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -127,57 +128,59 @@ class _ScenarioCard extends StatelessWidget {
         iconFg = colors.onCriticalContainer;
     }
 
-    return Semantics(
-      button: true,
-      label: '$title: $subtitle',
-      child: GlassCard(
-        padding: EdgeInsets.zero,
-        borderRadius: 20,
-        enableBlur: false,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: ExcludeSemantics(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: iconBg,
-                          borderRadius: BorderRadius.circular(10),
+    return AnimatedPressScale(
+      child: Semantics(
+        button: true,
+        label: '$title: $subtitle',
+        child: GlassCard(
+          padding: EdgeInsets.zero,
+          borderRadius: 20,
+          enableBlur: false,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: iconBg,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(scenario.icon, size: 19, color: iconFg),
                         ),
-                        child: Icon(scenario.icon, size: 19, color: iconFg),
-                      ),
-                      Icon(
-                        LucideIcons.arrowRight,
-                        size: 18,
-                        color: colors.textMuted,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(title, style: textTheme.titleMedium),
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle,
-                        style: textTheme.bodySmall?.copyWith(
+                        Icon(
+                          LucideIcons.arrowRight,
+                          size: 18,
                           color: colors.textMuted,
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(title, style: textTheme.titleMedium),
+                        const SizedBox(height: 3),
+                        Text(
+                          subtitle,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

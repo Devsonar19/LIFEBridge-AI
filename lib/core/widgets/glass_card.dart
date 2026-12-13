@@ -32,13 +32,28 @@ class GlassCard extends StatelessWidget {
 
     final Widget surface = Container(
       padding: padding,
-      decoration: GlassDecoration.surface(
-        colors,
-        radius: borderRadius,
-        elevated: elevated,
-        tintColor: tintColor,
-        borderColor: borderColor,
-      ),
+      decoration:
+          GlassDecoration.surface(
+            colors,
+            radius: borderRadius,
+            elevated: elevated,
+            tintColor: tintColor,
+            borderColor: borderColor,
+          ).copyWith(
+            gradient: tintColor == null
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      colors.glassHighlight.withValues(
+                        alpha: colors.isDark ? 0.08 : 0.45,
+                      ),
+                      (elevated ? colors.glassFillElevated : colors.glassFill),
+                    ],
+                    stops: const <double>[0.0, 0.28],
+                  )
+                : null,
+          ),
       child: child,
     );
 

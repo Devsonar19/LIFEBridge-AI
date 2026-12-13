@@ -21,7 +21,7 @@ void main() {
   testWidgets(
     'TriageDashboardScreen renders Side Panel navigation without page scrolling and switches sections',
     (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.physicalSize = const Size(760, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);

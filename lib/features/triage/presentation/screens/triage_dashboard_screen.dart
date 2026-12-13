@@ -240,13 +240,15 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
               Expanded(
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
-                    final bool useSidePanel = constraints.maxWidth >= 900;
+                    final bool useSidePanel = constraints.maxWidth >= 640;
                     if (useSidePanel) {
+                      final double panelWidth =
+                          constraints.maxWidth >= 980 ? 312 : 244;
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           SizedBox(
-                            width: 312,
+                            width: panelWidth,
                             child: _DashboardSidePanel(
                               result: result,
                               strings: strings,
@@ -256,7 +258,7 @@ class _LoadedDashboardState extends State<_LoadedDashboard> {
                                   setState(() => _activeTab = tab),
                             ),
                           ),
-                          const SizedBox(width: 20),
+                          const SizedBox(width: 16),
                           Expanded(child: _buildActivePane()),
                         ],
                       );
